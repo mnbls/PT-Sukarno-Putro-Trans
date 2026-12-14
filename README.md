@@ -18,13 +18,11 @@ Company profile jasa sewa truk charter (truk + sopir + BBM) untuk pabrik di Jawa
 src/
 ├── components/   # Navbar, Footer, HeroHalaman, ArmadaGrid, AlurKerja, FormPenawaran, KantorPeta, CtaAkhir, ...
 ├── content/      # Konten bawaan (kontak, armada) dari wawancara dan Google Maps; foto.ts = foto sementara
-├── layouts/      # BaseLayout: SEO, schema.org, rel atas, kaki
+├── layouts/      # BaseLayout: SEO, schema.org, navbar, footer, tombol WA
 ├── lib/          # cms.ts (ambil data Sanity), whatsapp.ts (semua tautan WA)
 ├── pages/        # /, /armada, /layanan, /profil, /kontak, 404
 ├── sanity/       # Skema Studio: siteSettings (kontak), truk (armada)
 └── styles/       # global.css: token warna merah-putih, Plus Jakarta Sans, tombol pill (lihat DESIGN.md)
-docs/data-perusahaan.md   # Rangkuman data perusahaan + hal yang masih perlu dicek
-PRODUCT.md                # Ringkasan produk untuk keputusan desain
 ```
 
 ## Sanity CMS

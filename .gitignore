@@ -10,3 +10,8 @@ node_modules/
 .impeccable/review/
 .DS_Store
 Thumbs.db
+
+# Catatan internal: disimpan lokal, tidak masuk GitHub
+docs/
+PRODUCT.md
+.impeccable/
