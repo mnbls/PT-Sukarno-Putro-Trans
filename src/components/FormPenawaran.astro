@@ -1,0 +1,196 @@
+---
+// Form singkat minta penawaran. Tidak ada server: isian disusun jadi pesan WhatsApp.
+import Ikon from './Ikon.astro';
+import { getArmada, getKontak } from '../lib/cms';
+import { nomorWa } from '../lib/whatsapp';
+
+interface Props {
+  id?: string;
+  /** tingkat judul form, ikuti struktur halaman */
+  judul?: 'h2' | 'h3';
+}
+const { id = 'penawaran', judul: Judul = 'h3' } = Astro.props;
+const [armada, kontak] = await Promise.all([getArmada(), getKontak()]);
+---
+
+<form class="form" id={id} data-form-penawaran data-wa={nomorWa(kontak.telepon)} novalidate>
+  <div class="form__head">
+    <Judul class="form__judul">Minta penawaran</Judul>
+    <p>Isi yang Anda tahu saja. Admin membalas lewat WhatsApp dengan harga dan jadwal.</p>
+  </div>
+
+  <div class="form__grid">
+    <label class="field field--full">
+      <span>Jenis truk</span>
+      <select name="truk">
+        <option value="">Belum tahu, bantu pilihkan</option>
+        {armada.map((t) => <option value={t.nama} data-id={t.id}>{t.nama}{t.volume ? ` · ${t.volume} m³` : ''}{t.kapasitas ? ` · ${t.kapasitas} ton` : ''}</option>)}
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Muat dari <b aria-hidden="true">*</b></span>
+      <input name="dari" id={`${id}-dari`} required autocomplete="off" placeholder="Kota atau kawasan pabrik" aria-describedby={`${id}-dari-galat`} />
+      <small class="galat" id={`${id}-dari-galat`} hidden>Tulis kota atau lokasi muat.</small>
+    </label>
+
+    <label class="field">
+      <span>Tujuan <b aria-hidden="true">*</b></span>
+      <input name="tujuan" id={`${id}-tujuan`} required autocomplete="off" placeholder="Kota tujuan" aria-describedby={`${id}-tujuan-galat`} />
+      <small class="galat" id={`${id}-tujuan-galat`} hidden>Tulis kota tujuan.</small>
+    </label>
+
+    <label class="field">
+      <span>Tanggal muat</span>
+      <input name="tanggal" type="date" />
+    </label>
+
+    <label class="field">
+      <span>Perkiraan muatan</span>
+      <input name="muatan" autocomplete="off" placeholder="Mis. 8 ton, 300 karton" />
+    </label>
+  </div>
+
+  <button class="btn btn-wa form__kirim" type="submit">
+    <Ikon nama="wa" /> Kirim lewat WhatsApp
+  </button>
+  <p class="form__catatan">Tombol ini membuka WhatsApp dengan pesan yang sudah terisi. Tidak ada data yang kami simpan di website.</p>
+</form>
+
+<script>
+  import { pesanPenawaran } from '../lib/whatsapp';
+
+  document.querySelectorAll<HTMLFormElement>('[data-form-penawaran]').forEach((form) => {
+    const truk = form.elements.namedItem('truk') as HTMLSelectElement;
+
+    // Pilih truk dari ?truk=id atau dari tautan [data-truk] di halaman yang sama
+    const pilih = (id: string | null) => {
+      const opsi = id && truk.querySelector<HTMLOptionElement>(`option[data-id="${CSS.escape(id)}"]`);
+      if (opsi) truk.value = opsi.value;
+    };
+    pilih(new URLSearchParams(location.search).get('truk'));
+    document.querySelectorAll<HTMLAnchorElement>('a[data-truk]').forEach((a) => {
+      if (a.hash === `#${form.id}` && a.pathname === location.pathname) {
+        a.addEventListener('click', () => pilih(a.dataset.truk ?? null));
+      }
+    });
+
+    const wajib = ['dari', 'tujuan'].map((n) => form.elements.namedItem(n) as HTMLInputElement);
+    const tandai = (el: HTMLInputElement) => {
+      const kosong = !el.value.trim();
+      el.setAttribute('aria-invalid', String(kosong));
+      form.querySelector<HTMLElement>(`#${el.id}-galat`)!.hidden = !kosong;
+      return kosong;
+    };
+    wajib.forEach((el) => el.addEventListener('input', () => el.getAttribute('aria-invalid') === 'true' && tandai(el)));
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const salah = wajib.filter(tandai);
+      if (salah.length) {
+        salah[0].focus();
+        return;
+      }
+      const v = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value.trim();
+      const tanggal = v('tanggal') && new Date(v('tanggal') + 'T00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      const pesan = pesanPenawaran({ truk: v('truk'), dari: v('dari'), tujuan: v('tujuan'), tanggal, muatan: v('muatan') });
+      window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(pesan)}`, '_blank', 'noopener');
+    });
+  });
+</script>
+
+<style>
+  .form {
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid var(--color-border-medium);
+    border-radius: var(--radius-lg);
+    background: #fff;
+    box-shadow: var(--shadow-lg);
+    color: var(--color-text-secondary);
+  }
+  .form__head {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .form__judul {
+    font-size: var(--text-h3);
+  }
+  .form__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 1.25rem;
+  }
+  .field {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+  }
+  .field--full {
+    grid-column: 1 / -1;
+  }
+  .field span {
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: var(--color-text-primary);
+  }
+  .field b {
+    color: var(--color-primary);
+  }
+  input,
+  select {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.95rem;
+    border: 1.5px solid #e2d6d6;
+    border-radius: var(--radius-md);
+    background: var(--color-bg-subtle);
+    color: var(--color-text-primary);
+    transition:
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+  input::placeholder {
+    color: var(--color-text-muted);
+  }
+  input:hover,
+  select:hover {
+    border-color: #cdb9b9;
+  }
+  input:focus,
+  select:focus {
+    border-color: var(--color-primary);
+    background: #fff;
+    outline: 3px solid var(--color-primary-light);
+    outline-offset: 0;
+  }
+  input[aria-invalid='true'] {
+    border-color: var(--color-primary);
+    background: var(--color-primary-light);
+  }
+  .galat {
+    color: var(--color-primary-active);
+    font-weight: 600;
+    font-size: 0.8125rem;
+  }
+  .galat[hidden] {
+    display: none;
+  }
+  .form__kirim {
+    width: 100%;
+    min-height: 3.4rem;
+    font-size: 1.0625rem;
+  }
+  .form__catatan {
+    margin-top: -0.75rem;
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+  @media (max-width: 560px) {
+    .form__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

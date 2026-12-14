@@ -1,0 +1,74 @@
+---
+// Empat hal yang klien terima di setiap pengiriman: inti pesan "kepastian & transparansi".
+import Ikon from './Ikon.astro';
+const poin = [
+  { ikon: 'idcard', judul: 'Data sopir & truk', isi: 'Nomor polisi, KTP, SIM, STNK, dan nomor sopir dikirim sebelum berangkat.' },
+  { ikon: 'kamera', judul: 'Foto tiba & muat', isi: 'Foto saat truk tiba di lokasi dan saat barang selesai dimuat.' },
+  { ikon: 'navigasi', judul: 'Link GPS 24 jam', isi: 'Pantau sendiri posisi truk tanpa harus menelepon sopir.' },
+  { ikon: 'pesan', judul: 'Respons 24 jam', isi: 'Admin siaga, dan kendala di jalan dilaporkan saat itu juga.' },
+] as const;
+---
+
+<ul class="bukti" role="list">
+  {
+    poin.map((p) => (
+      <li>
+        <span class="bukti__ikon"><Ikon nama={p.ikon} /></span>
+        <div>
+          <h3>{p.judul}</h3>
+          <p>{p.isi}</p>
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .bukti {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(1.25rem, 3vw, 2.25rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    gap: 0.9rem;
+    align-content: start;
+  }
+  .bukti__ikon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--radius-md);
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+  }
+  .bukti__ikon :global(svg) {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+  h3 {
+    margin-bottom: 0.3rem;
+    font-size: 1.0625rem;
+  }
+  p {
+    font-size: 0.9375rem;
+  }
+  @media (max-width: 900px) {
+    .bukti {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 480px) {
+    .bukti {
+      grid-template-columns: 1fr;
+    }
+    li {
+      grid-template-columns: 3rem 1fr;
+      gap: 1rem;
+    }
+  }
+</style>

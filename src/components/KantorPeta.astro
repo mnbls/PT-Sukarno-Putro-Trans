@@ -1,0 +1,81 @@
+---
+// Kartu alamat kantor + peta Google Maps tertanam. Calon klien biasanya datang langsung.
+import Ikon from './Ikon.astro';
+import { getKontak } from '../lib/cms';
+
+const kontak = await getKontak();
+const peta = `https://maps.google.com/maps?q=${kontak.lat},${kontak.lng}&z=16&hl=id&output=embed`;
+const tel = `tel:+${kontak.telepon.replace(/\D/g, '').replace(/^0/, '62')}`;
+---
+
+<div class="kantor">
+  <div class="kantor__info">
+    <h3>Kantor SPT</h3>
+    <ul role="list">
+      <li><Ikon nama="lokasi" /><span>{kontak.alamat},<br />{kontak.kota}</span></li>
+      <li><Ikon nama="telepon" /><a href={tel}>{kontak.telepon}</a></li>
+      <li><Ikon nama="jam" /><span>{kontak.jamKantor}</span></li>
+    </ul>
+    <a class="btn btn-outline" href={kontak.mapsUrl} target="_blank" rel="noopener">
+      Buka di Google Maps <Ikon nama="panah" />
+    </a>
+  </div>
+  <iframe
+    class="kantor__peta"
+    title="Peta lokasi kantor PT. Sukarno Putro Trans di Wirun, Mojolaban, Sukoharjo"
+    src={peta}
+    loading="lazy"
+    referrerpolicy="no-referrer-when-downgrade"></iframe>
+</div>
+
+<style>
+  .kantor {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+    border: 1px solid var(--color-border-medium);
+    border-radius: var(--radius-lg);
+    background: #fff;
+    box-shadow: var(--shadow-md);
+  }
+  .kantor__info {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+    padding: clamp(1.5rem, 4vw, 2rem);
+  }
+  h3 {
+    font-size: var(--text-h3);
+  }
+  ul {
+    display: grid;
+    gap: 0.8rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 1.25rem 1fr;
+    gap: 0.75rem;
+    align-items: start;
+  }
+  li :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.15rem;
+    color: var(--color-primary);
+  }
+  li a {
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+  .kantor__peta {
+    display: block;
+    width: 100%;
+    min-height: 260px;
+    height: 100%;
+    border: 0;
+    border-top: 1px solid var(--color-border-medium);
+  }
+</style>

@@ -1,0 +1,103 @@
+---
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import WaMengambang from '../components/WaMengambang.astro';
+import { getKontak } from '../lib/cms';
+import { nomorWa } from '../lib/whatsapp';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const kontak = await getKontak();
+const site = (Astro.site?.href ?? 'https://sukarnoputrotrans.com/').replace(/\/$/, '');
+const canonical = new URL(Astro.url.pathname, site).href;
+const judul = title.includes('Sukarno Putro Trans') ? title : `${title} | Sukarno Putro Trans`;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'MovingCompany',
+  name: kontak.namaPerusahaan,
+  alternateName: kontak.singkatan,
+  url: site,
+  telephone: `+${nomorWa(kontak.telepon)}`,
+  foundingDate: '2017-11-27',
+  areaServed: ['Jawa', 'Bali'],
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Jl. Pramuka No.83, Pabrik, Wirun',
+    addressLocality: 'Mojolaban, Sukoharjo',
+    addressRegion: 'Jawa Tengah',
+    postalCode: '57554',
+    addressCountry: 'ID',
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: kontak.lat, longitude: kontak.lng },
+  hasMap: kontak.mapsUrl,
+};
+const jsonLd = JSON.stringify(schema).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#c4161c" />
+    <title>{judul}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={judul} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="id_ID" />
+    <script is:inline type="application/ld+json" set:html={jsonLd} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#isi">Langsung ke isi</a>
+    <Navbar />
+    <main id="isi">
+      <slot />
+    </main>
+    <Footer />
+    <WaMengambang />
+    <script>
+      const io = new IntersectionObserver(
+        (entri) =>
+          entri.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-visible');
+              io.unobserve(e.target);
+            }
+          }),
+        { rootMargin: '0px 0px -8% 0px' },
+      );
+      document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--color-text-primary);
+    font-weight: 700;
+  }
+  .skip:focus {
+    top: 1rem;
+  }
+</style>
