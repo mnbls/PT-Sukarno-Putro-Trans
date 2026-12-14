@@ -1,0 +1,246 @@
+---
+// Navbar: transparan di atas hero foto, berubah putih saat halaman di-scroll (pola Suka Cita).
+import Ikon from './Ikon.astro';
+import { getKontak } from '../lib/cms';
+
+const kontak = await getKontak();
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const menu = [
+  { href: '/', label: 'Beranda' },
+  { href: '/armada', label: 'Armada' },
+  { href: '/layanan', label: 'Layanan' },
+  { href: '/profil', label: 'Profil' },
+  { href: '/kontak', label: 'Kontak' },
+];
+---
+
+<header class="navbar" id="navbar">
+  <div class="container navbar__inner">
+    <a class="logo" href="/" aria-label={`${kontak.namaPerusahaan}, ke beranda`}>
+      <span class="logo__badge">{kontak.singkatan}</span>
+      <span class="logo__text">Sukarno Putro<br />Trans</span>
+    </a>
+
+    <nav class="navbar__nav" aria-label="Menu utama">
+      <ul>
+        {
+          menu.map((m) => (
+            <li>
+              <a href={m.href} class="nav-link" aria-current={path === m.href ? 'page' : undefined}>
+                {m.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <a class="btn btn-primary navbar__cta" href="/kontak">Minta Penawaran</a>
+
+    <button class="navbar__toggle" type="button" aria-expanded="false" aria-controls="menu-mobile">
+      <Ikon nama="menu" class="ikon-buka" />
+      <Ikon nama="tutup" class="ikon-tutup" />
+      <span class="sr-only">Menu</span>
+    </button>
+  </div>
+
+  <nav class="mobile" id="menu-mobile" aria-label="Menu mobile">
+    <ul>
+      {
+        menu.map((m) => (
+          <li>
+            <a href={m.href} aria-current={path === m.href ? 'page' : undefined}>
+              {m.label}
+              <Ikon nama="panah" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a class="btn btn-primary" href="/kontak">Minta Penawaran</a>
+  </nav>
+</header>
+
+<script>
+  const navbar = document.getElementById('navbar')!;
+  const toggle = navbar.querySelector<HTMLButtonElement>('.navbar__toggle')!;
+  const atur = () => navbar.classList.toggle('navbar--solid', window.scrollY > 24 || navbar.classList.contains('navbar--open'));
+  atur();
+  window.addEventListener('scroll', atur, { passive: true });
+  toggle.addEventListener('click', () => {
+    const buka = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(buka));
+    navbar.classList.toggle('navbar--open', buka);
+    document.body.style.overflow = buka ? 'hidden' : '';
+    atur();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && navbar.classList.contains('navbar--open')) toggle.click();
+  });
+</script>
+
+<style>
+  .navbar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    color: #fff;
+    transition:
+      background-color 0.3s var(--ease),
+      box-shadow 0.3s var(--ease),
+      color 0.3s var(--ease);
+  }
+  .navbar--solid {
+    background: rgb(255 255 255 / 0.96);
+    color: var(--color-text-primary);
+    box-shadow: 0 1px 0 var(--color-border-medium), var(--shadow-sm);
+    backdrop-filter: blur(10px);
+  }
+  .navbar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    height: var(--nav-h);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+  }
+  .logo__badge {
+    display: grid;
+    place-items: center;
+    height: 2.5rem;
+    padding-inline: 0.65rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-primary);
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 0.04em;
+  }
+  .logo__text {
+    font-weight: 700;
+    font-size: 0.875rem;
+    line-height: 1.15;
+  }
+  .navbar__nav ul {
+    display: flex;
+    gap: 1.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .nav-link {
+    position: relative;
+    display: block;
+    padding-block: 0.5rem;
+    font-weight: 500;
+    font-size: 0.9375rem;
+    text-decoration: none;
+    opacity: 0.9;
+    transition: opacity 0.2s, color 0.2s;
+  }
+  .nav-link:hover {
+    opacity: 1;
+  }
+  .nav-link[aria-current='page'] {
+    opacity: 1;
+    font-weight: 600;
+  }
+  .nav-link[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .navbar--solid .nav-link[aria-current='page'] {
+    color: var(--color-primary);
+  }
+  .navbar:not(.navbar--solid) .navbar__cta {
+    background: rgb(255 255 255 / 0.1);
+    border-color: rgb(255 255 255 / 0.6);
+    box-shadow: none;
+  }
+  .navbar:not(.navbar--solid) :focus-visible {
+    outline-color: #fff;
+  }
+  .navbar__cta {
+    min-height: 2.6rem;
+    padding: 0.55rem 1.25rem;
+    font-size: 0.9rem;
+  }
+  .navbar__toggle {
+    display: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    cursor: pointer;
+  }
+  .navbar__toggle :global(svg) {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+  .navbar__toggle :global(.ikon-tutup),
+  .navbar--open .navbar__toggle :global(.ikon-buka) {
+    display: none;
+  }
+  .navbar--open .navbar__toggle :global(.ikon-tutup) {
+    display: block;
+  }
+  .mobile {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .navbar__nav,
+    .navbar__cta {
+      display: none;
+    }
+    .navbar__toggle {
+      display: grid;
+    }
+    .navbar--open .mobile {
+      display: grid;
+      gap: 1.5rem;
+      align-content: start;
+      height: calc(100dvh - var(--nav-h));
+      padding: 1rem var(--gutter) 2rem;
+      background: #fff;
+      color: var(--color-text-primary);
+      overflow-y: auto;
+    }
+    .mobile ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .mobile a:not(.btn) {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--color-border-medium);
+      font-weight: 600;
+      font-size: 1.25rem;
+      text-decoration: none;
+    }
+    .mobile a[aria-current='page'] {
+      color: var(--color-primary);
+    }
+    .mobile a :global(svg) {
+      width: 1.25rem;
+      height: 1.25rem;
+      color: var(--color-primary);
+    }
+  }
+</style>

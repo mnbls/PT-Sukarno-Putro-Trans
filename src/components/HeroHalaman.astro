@@ -1,0 +1,71 @@
+---
+// Hero berfoto untuk halaman dalam: eyebrow, judul, pengantar di atas foto bergradasi gelap.
+interface Props {
+  eyebrow: string;
+  judul: string;
+  pengantar?: string;
+  foto: { src: string; alt: string };
+}
+const { eyebrow, judul, pengantar, foto } = Astro.props;
+---
+
+<section class="hero-halaman">
+  <img class="hero-halaman__foto" src={foto.src} alt="" width="2000" height="1100" fetchpriority="high" />
+  <div class="container hero-halaman__isi">
+    <p class="hero-halaman__eyebrow">{eyebrow}</p>
+    <h1>{judul}</h1>
+    {pengantar && <p class="hero-halaman__lead">{pengantar}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .hero-halaman {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: clamp(380px, 52vh, 500px);
+    padding: calc(var(--nav-h) + 3rem) 0 clamp(3rem, 6vw, 4.5rem);
+    color: #fff;
+    background: var(--color-surface-dark);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .hero-halaman__foto {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hero-halaman::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--overlay-hero);
+  }
+  .hero-halaman__isi {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  .hero-halaman__eyebrow {
+    font-weight: 700;
+    font-size: 0.8125rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+  h1 {
+    max-width: 18ch;
+    color: #fff;
+    font-size: var(--text-h1);
+  }
+  .hero-halaman__lead {
+    max-width: 58ch;
+    color: var(--color-text-inverse-muted);
+    font-size: var(--text-lead);
+  }
+</style>

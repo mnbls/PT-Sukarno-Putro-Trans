@@ -1,0 +1,313 @@
+/* Sistem desain mengikuti pola website Suka Cita (hero foto, kartu membulat, tombol pill,
+   section gelap, footer gelap) dengan basis warna merah-putih SPT. */
+
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+
+:root {
+  /* Merah SPT */
+  --color-primary: #c4161c;
+  --color-primary-hover: #a51217;
+  --color-primary-active: #8a0f13;
+  --color-primary-light: #fdecec;
+  --color-accent: #ffb8b2; /* sorotan di atas foto atau permukaan gelap */
+
+  --color-whatsapp: #13843f;
+  --color-whatsapp-hover: #0f6f35;
+
+  /* Permukaan */
+  --color-bg-canvas: #ffffff;
+  --color-bg-subtle: #faf7f7;
+  --color-bg-muted: #f4eeee;
+  --color-surface-dark: #2a0d0f;
+  --color-surface-dark-alt: #1c0809;
+
+  /* Teks */
+  --color-text-primary: #231415;
+  --color-text-secondary: #5a4546;
+  --color-text-muted: #77605f;
+  --color-text-inverse-muted: #e9d9d9;
+
+  /* Garis */
+  --color-border-subtle: rgb(196 22 28 / 0.08);
+  --color-border-medium: rgb(196 22 28 / 0.16);
+  --color-border-inverse: rgb(255 255 255 / 0.14);
+
+  --overlay-hero: linear-gradient(180deg, rgb(28 8 9 / 0.5) 0%, rgb(28 8 9 / 0.82) 100%);
+
+  --font: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --text-hero: clamp(2.4rem, 4.4vw + 1rem, 4.25rem);
+  --text-h1: clamp(2.125rem, 3.4vw + 0.6rem, 3.25rem);
+  --text-h2: clamp(1.75rem, 2.6vw + 0.4rem, 2.5rem);
+  --text-h3: clamp(1.2rem, 1vw + 0.7rem, 1.4rem);
+  --text-lead: clamp(1.0625rem, 0.6vw + 0.85rem, 1.1875rem);
+
+  --space-section: clamp(4.5rem, 9vw, 7rem);
+  --container: 1240px;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 2px 8px rgb(60 10 12 / 0.05);
+  --shadow-md: 0 8px 24px rgb(60 10 12 / 0.08);
+  --shadow-lg: 0 16px 36px rgb(60 10 12 / 0.12);
+  --shadow-xl: 0 24px 56px rgb(40 6 8 / 0.2);
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --nav-h: 76px;
+
+  accent-color: var(--color-primary);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-h) + 1rem);
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--color-primary) var(--color-bg-muted);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.container {
+  width: min(100% - 2 * var(--gutter), var(--container));
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: var(--space-section);
+}
+
+.section--subtle {
+  background: var(--color-bg-subtle);
+}
+
+.section--dark {
+  background: var(--color-surface-dark);
+  color: var(--color-text-inverse-muted);
+}
+
+.section--dark h2,
+.section--dark h3 {
+  color: #fff;
+}
+
+.section--dark :focus-visible {
+  outline-color: #fff;
+}
+
+/* Kepala section: judul di tengah + pengantar */
+.section-head {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  max-width: 760px;
+  margin: 0 auto clamp(2.5rem, 5vw, 3.5rem);
+  text-align: center;
+}
+
+.section-head h2 {
+  font-size: var(--text-h2);
+}
+
+.section-head p {
+  max-width: 60ch;
+  font-size: var(--text-lead);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Tombol pill */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3rem;
+  padding: 0.75rem 1.6rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  font-size: 0.9875rem;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.25s var(--ease),
+    color 0.25s var(--ease),
+    border-color 0.25s var(--ease),
+    transform 0.25s var(--ease);
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: 0 8px 20px -10px rgb(196 22 28 / 0.6);
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.btn-wa {
+  background: var(--color-whatsapp);
+  color: #fff;
+  box-shadow: 0 8px 20px -10px rgb(19 132 63 / 0.6);
+}
+
+.btn-wa:hover {
+  background: var(--color-whatsapp-hover);
+}
+
+.btn-outline {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: transparent;
+}
+
+.btn-outline:hover {
+  background: var(--color-primary-light);
+}
+
+.btn-ghost-light {
+  border-color: rgb(255 255 255 / 0.6);
+  color: #fff;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.btn-ghost-light:hover {
+  background: rgb(255 255 255 / 0.18);
+  border-color: #fff;
+}
+
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.link-arrow:hover {
+  text-decoration: underline;
+}
+
+.section--dark .link-arrow {
+  color: var(--color-accent);
+}
+
+/* Muncul halus saat terlihat; konten tetap tampil tanpa JS */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    transition:
+      opacity 0.7s var(--ease),
+      transform 0.7s var(--ease);
+  }
+  .js [data-reveal]:not(.is-visible) {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.eyebrow {
+  color: var(--color-primary);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.section--dark .eyebrow {
+  color: var(--color-accent);
+}

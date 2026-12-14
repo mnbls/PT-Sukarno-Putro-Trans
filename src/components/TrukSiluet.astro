@@ -1,0 +1,117 @@
+---
+// Siluet samping truk SPT, digambar berskala dari panjang dan tinggi bak (meter).
+// Semua truk memakai skala yang sama, jadi perbandingan ukurannya jujur.
+import type { Truk } from '../content/default';
+
+interface Props {
+  truk: Pick<Truk, 'panjang' | 'tinggi' | 'bentuk' | 'sumbu'>;
+  nomor?: string;
+  class?: string;
+}
+
+const { truk, nomor, class: kelas } = Astro.props;
+const s = 40; // piksel per meter
+const L = truk.panjang * s;
+const tanah = 4.1 * s; // tinggi kanvas = 4,1 m
+const r = 0.47 * s;
+const sasis = 1.05 * s; // tanah ke dasar bak
+const cl = (truk.bentuk === 'pikap' ? 1.45 : 1.75) * s; // panjang kabin
+const celah = 0.12 * s;
+const lebarBak = L - cl - celah;
+const tinggiBak = (truk.bentuk === 'pikap' ? 0.55 : truk.tinggi) * s;
+const atasBak = tanah - sasis - tinggiBak;
+const atasKabin = tanah - sasis - (truk.bentuk === 'pikap' ? 1.45 : 1.75) * s;
+const kx = L - cl; // tepi belakang kabin
+
+const rusuk: number[] = [];
+if (truk.bentuk !== 'pikap') for (let x = 0.3 * s; x < lebarBak - 0.1 * s; x += 0.32 * s) rusuk.push(x);
+
+const rodaBelakang = truk.sumbu === 3 ? [lebarBak * 0.66, lebarBak * 0.66 + 2.6 * r] : [lebarBak * 0.74];
+const rodaDepan = kx + cl * 0.5;
+
+const kabin = [
+  `M${kx},${tanah - sasis * 0.55}`,
+  `L${kx},${atasKabin + 0.1 * s}`,
+  `Q${kx},${atasKabin} ${kx + 0.1 * s},${atasKabin}`,
+  `L${kx + cl * 0.62},${atasKabin}`,
+  `L${L - 0.08 * s},${atasKabin + cl * 0.42}`,
+  `L${L},${tanah - sasis * 0.55}`,
+  'Z',
+].join(' ');
+const kaca = [
+  `M${kx + cl * 0.52},${atasKabin + 0.14 * s}`,
+  `L${kx + cl * 0.64},${atasKabin + 0.14 * s}`,
+  `L${L - 0.16 * s},${atasKabin + cl * 0.42}`,
+  `L${L - 0.16 * s},${atasKabin + cl * 0.5}`,
+  `L${kx + cl * 0.52},${atasKabin + cl * 0.5}`,
+  'Z',
+].join(' ');
+---
+
+<svg
+  class:list={['truk', kelas]}
+  viewBox={`0 0 ${L} ${tanah}`}
+  style={`--panjang:${truk.panjang}`}
+  aria-hidden="true"
+  focusable="false"
+>
+  {/* sasis */}
+  <rect x={0.15 * s} y={tanah - sasis} width={L - 0.3 * s} height={0.24 * s} fill="#141414" />
+  {/* bak */}
+  {
+    truk.bentuk === 'pikap' ? (
+      <g>
+        <rect x={0} y={atasBak} width={lebarBak} height={tinggiBak} fill="#c4161c" stroke="#141414" stroke-width="3" />
+        <line x1={0} x2={lebarBak} y1={atasBak + tinggiBak * 0.45} y2={atasBak + tinggiBak * 0.45} stroke="#8e0f14" stroke-width="3" />
+      </g>
+    ) : (
+      <g>
+        <rect x={0} y={atasBak} width={lebarBak} height={tinggiBak} rx="3" fill="#c4161c" stroke="#141414" stroke-width="3" />
+        {rusuk.map((x) => (
+          <line x1={x} x2={x} y1={atasBak + 6} y2={atasBak + tinggiBak - 6} stroke="#8e0f14" stroke-width="3" />
+        ))}
+        {truk.bentuk === 'wingbox' && (
+          <line x1={4} x2={lebarBak - 4} y1={atasBak + tinggiBak * 0.14} y2={atasBak + tinggiBak * 0.14} stroke="#141414" stroke-width="3" />
+        )}
+        <rect x={0} y={atasBak + tinggiBak - 0.2 * s} width={lebarBak} height={0.12 * s} fill="url(#reflektor)" />
+      </g>
+    )
+  }
+  {/* lampu belakang */}
+  <rect x={0} y={tanah - sasis - 0.02 * s} width={0.16 * s} height={0.2 * s} fill="#e23a3a" />
+  {/* kabin putih */}
+  <path d={kabin} fill="#f4f1ea" stroke="#141414" stroke-width="3" stroke-linejoin="round" />
+  <path d={kaca} fill="#22211f" />
+  <rect x={kx + 0.18 * s} y={atasKabin + cl * 0.6} width={0.5 * s} height={0.22 * s} rx="2" fill="#e23a3a" />
+  {
+    nomor && (
+      <text x={kx + 0.43 * s} y={atasKabin + cl * 0.6 + 0.17 * s} text-anchor="middle" font-family="Plus Jakarta Sans Variable, sans-serif" font-weight="800" font-size={0.17 * s} fill="#f4f1ea">
+        {nomor}
+      </text>
+    )
+  }
+  {/* roda */}
+  {
+    [...rodaBelakang, rodaDepan].map((x) => (
+      <g>
+        <circle cx={x} cy={tanah - r} r={r} fill="#141414" />
+        <circle cx={x} cy={tanah - r} r={r * 0.45} fill="#b9bec2" />
+        <circle cx={x} cy={tanah - r} r={r * 0.14} fill="#141414" />
+      </g>
+    ))
+  }
+  <defs>
+    <pattern id="reflektor" width="40" height="10" patternUnits="userSpaceOnUse">
+      <rect width="26" height="10" fill="#ffffff" />
+      <rect x="26" width="14" height="10" fill="#e23a3a" />
+    </pattern>
+  </defs>
+</svg>
+
+<style>
+  .truk {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+</style>

@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroHalaman from '../components/HeroHalaman.astro';
+import FormPenawaran from '../components/FormPenawaran.astro';
+import KantorPeta from '../components/KantorPeta.astro';
+import { foto } from '../content/foto';
+---
+
+<BaseLayout
+  title="Kontak dan Minta Penawaran"
+  description="Minta penawaran sewa truk charter lewat WhatsApp, atau datang ke kantor PT. Sukarno Putro Trans di Jl. Pramuka No.83, Wirun, Mojolaban, Sukoharjo."
+>
+  <HeroHalaman
+    eyebrow="Kontak"
+    judul="Minta penawaran, atau mampir ke kantor."
+    pengantar="Isi form singkat di bawah, pesannya langsung tersusun di WhatsApp. Order dan pemantauan dilayani 24 jam."
+    foto={foto.kontak}
+  />
+
+  <section class="section section--subtle">
+    <div class="container kontak">
+      <FormPenawaran judul="h2" />
+      <KantorPeta />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .kontak {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: clamp(1.25rem, 3vw, 2rem);
+    align-items: stretch;
+  }
+  @media (max-width: 900px) {
+    .kontak {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

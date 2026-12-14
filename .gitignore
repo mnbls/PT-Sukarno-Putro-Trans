@@ -1,0 +1,12 @@
+dist/
+.astro/
+node_modules/
+.env
+.env.local
+.env.production
+.dev.vars*
+.wrangler/
+.impeccable/live/
+.impeccable/review/
+.DS_Store
+Thumbs.db

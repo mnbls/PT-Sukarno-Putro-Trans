@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroHalaman from '../components/HeroHalaman.astro';
+import { foto } from '../content/foto';
+---
+
+<BaseLayout title="Halaman tidak ditemukan" description="Halaman yang Anda cari tidak ada.">
+  <HeroHalaman
+    eyebrow="404"
+    judul="Sepertinya salah belok."
+    pengantar="Halaman ini tidak ada atau sudah dipindah. Kembali ke beranda, atau langsung minta penawaran."
+    foto={foto.kontak}
+  >
+    <div class="aksi">
+      <a class="btn btn-primary" href="/">Ke beranda</a>
+      <a class="btn btn-ghost-light" href="/kontak">Minta penawaran</a>
+    </div>
+  </HeroHalaman>
+</BaseLayout>
+
+<style>
+  .aksi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+</style>

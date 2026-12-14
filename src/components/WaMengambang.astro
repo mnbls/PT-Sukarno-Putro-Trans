@@ -1,0 +1,70 @@
+---
+// Tombol WhatsApp mengambang di pojok kanan bawah, label muncul saat kursor mendekat.
+import Ikon from './Ikon.astro';
+import { getKontak } from '../lib/cms';
+import { urlWa } from '../lib/whatsapp';
+
+const kontak = await getKontak();
+const href = urlWa(kontak.telepon, 'Halo SPT, saya ingin tanya soal sewa truk.');
+---
+
+<a class="wa-float" href={href} target="_blank" rel="noopener" aria-label="Chat WhatsApp SPT (tab baru)">
+  <span class="wa-float__label" aria-hidden="true">Chat via WhatsApp</span>
+  <span class="wa-float__btn"><Ikon nama="wa" /></span>
+</a>
+
+<style>
+  .wa-float {
+    position: fixed;
+    right: clamp(1rem, 3vw, 1.75rem);
+    bottom: clamp(1rem, 3vw, 1.75rem);
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+  }
+  .wa-float__btn {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: var(--color-whatsapp);
+    color: #fff;
+    box-shadow: 0 8px 28px rgb(19 132 63 / 0.4);
+    transition: transform 0.25s var(--ease);
+  }
+  .wa-float__btn :global(svg) {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+  .wa-float__label {
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--radius-full);
+    background: var(--color-surface-dark-alt);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    opacity: 0;
+    transform: translateX(8px);
+    transition:
+      opacity 0.25s var(--ease),
+      transform 0.25s var(--ease);
+    pointer-events: none;
+  }
+  .wa-float:hover .wa-float__btn,
+  .wa-float:focus-visible .wa-float__btn {
+    transform: scale(1.06);
+  }
+  .wa-float:hover .wa-float__label,
+  .wa-float:focus-visible .wa-float__label {
+    opacity: 1;
+    transform: none;
+  }
+  @media (hover: none) {
+    .wa-float__label {
+      display: none;
+    }
+  }
+</style>

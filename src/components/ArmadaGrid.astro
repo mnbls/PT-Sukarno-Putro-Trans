@@ -1,0 +1,127 @@
+---
+// Kartu armada. Siluet digambar dengan skala yang sama, jadi besar-kecilnya truk bisa dibandingkan.
+import TrukSiluet from './TrukSiluet.astro';
+import { getArmada } from '../lib/cms';
+
+interface Props {
+  /** tujuan tautan "minta penawaran": '#penawaran' untuk form di halaman yang sama, atau '/kontak' */
+  form?: string;
+}
+const { form = '/kontak' } = Astro.props;
+const armada = await getArmada();
+const terpanjang = Math.max(...armada.map((t) => t.panjang));
+const href = (id: string) => (form.startsWith('#') ? form : `${form}?truk=${id}#penawaran`);
+---
+
+<ul class="armada" role="list">
+  {
+    armada.map((t, i) => (
+      <li class="kartu" data-reveal style={`transition-delay:${(i % 3) * 70}ms`}>
+        <div class="kartu__visual">
+          <div class="kartu__truk" style={`width:${(t.panjang / terpanjang) * 88}%`}>
+            <TrukSiluet truk={t} nomor={`0${i + 1}`} />
+          </div>
+        </div>
+        <div class="kartu__isi">
+          <h3>{t.nama}</h3>
+          <p class="kartu__spek">
+            {[t.volume && `${t.volume} m³`, t.kapasitas && `${t.kapasitas} ton`].filter(Boolean).join(' · ') || 'Spesifikasi menyusul'}
+          </p>
+          <p>{t.cocokUntuk}</p>
+          <a class="link-arrow" href={href(t.id)} data-truk={t.id}>
+            Minta penawaran <span class="sr-only">{t.nama}</span> →
+          </a>
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .armada {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 2.5vw, 1.75rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kartu {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    padding: 0.6rem;
+    border: 1px solid var(--color-border-inverse);
+    border-radius: var(--radius-lg);
+    background: rgb(255 255 255 / 0.05);
+    transition:
+      background-color 0.3s var(--ease),
+      border-color 0.3s var(--ease),
+      transform 0.3s var(--ease);
+  }
+  .kartu:hover {
+    background: rgb(255 255 255 / 0.08);
+    border-color: rgb(255 255 255 / 0.24);
+  }
+  .kartu__visual {
+    display: grid;
+    align-items: end;
+    justify-items: center;
+    aspect-ratio: 16 / 9;
+    padding: 1rem 1rem 0;
+    border-radius: var(--radius-md);
+    background:
+      linear-gradient(180deg, transparent 86%, #e8dcdc 86%, #e8dcdc 87%, transparent 87%),
+      linear-gradient(180deg, #fff 0%, #f6eeee 100%);
+    overflow: hidden;
+  }
+  .kartu__truk {
+    margin-bottom: 11%;
+    transition: transform 0.5s var(--ease);
+  }
+  .kartu:hover .kartu__truk {
+    transform: translateX(4%);
+  }
+  .kartu__isi {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding: 1.25rem 0.75rem 0.9rem;
+  }
+  .kartu__isi h3 {
+    font-size: 1.25rem;
+  }
+  .kartu__spek {
+    color: var(--color-accent);
+    font-weight: 700;
+    font-size: 0.875rem;
+  }
+  .kartu__isi p:not(.kartu__spek) {
+    font-size: 0.9375rem;
+  }
+  .kartu__isi .link-arrow {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+  }
+  @media (max-width: 960px) {
+    .armada {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 600px) {
+    /* Geser ke samping di ponsel supaya enam kartu tidak memanjangkan halaman */
+    .armada {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 82%;
+      margin-inline: calc(-1 * var(--gutter));
+      padding: 0.25rem var(--gutter) 1rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
+      scrollbar-width: thin;
+    }
+    .kartu {
+      scroll-snap-align: start;
+    }
+  }
+</style>

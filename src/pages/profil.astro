@@ -1,0 +1,177 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroHalaman from '../components/HeroHalaman.astro';
+import KantorPeta from '../components/KantorPeta.astro';
+import CtaAkhir from '../components/CtaAkhir.astro';
+import { foto } from '../content/foto';
+import { getKontak } from '../lib/cms';
+
+const kontak = await getKontak();
+const identitas = [
+  ['Nama', kontak.namaPerusahaan],
+  ['Bentuk usaha', 'Perseroan Terbatas (PT)'],
+  ['Berdiri', '27 November 2017, usaha berjalan sejak 2009'],
+  ['Bidang', 'Logistik dan transportasi: sewa truk charter'],
+  ['Wilayah', 'Jawa dan Bali'],
+  ['Klien', 'Pabrik dan industri'],
+  ['Armada', 'Sekitar 40 unit, mayoritas keluaran 2020 ke atas'],
+  ['Sopir', 'Sekitar 50 orang, dengan sistem rotasi dan sopir cadangan'],
+];
+const lini = [
+  { tahun: '2009', isi: 'Usaha sewa truk dirintis Pak Joko dari Wirun, Mojolaban, Sukoharjo.' },
+  { tahun: '2017', isi: 'Resmi berbadan hukum sebagai PT. Sukarno Putro Trans pada 27 November 2017.' },
+  { tahun: 'Kini', isi: 'Sekitar 40 truk dan 50 sopir melayani kiriman pabrik ke seluruh Jawa dan Bali.' },
+];
+---
+
+<BaseLayout
+  title="Profil Perusahaan"
+  description="PT. Sukarno Putro Trans: perusahaan sewa truk charter di Sukoharjo yang melayani pabrik di Jawa dan Bali. Berdiri sebagai PT pada 27 November 2017, usaha berjalan sejak 2009."
+>
+  <HeroHalaman
+    eyebrow="Profil perusahaan"
+    judul="Usaha keluarga yang tumbuh bersama pabrik."
+    pengantar="Dirintis sejak 2009 dan resmi menjadi PT pada 27 November 2017, dari Wirun, Mojolaban, Sukoharjo."
+    foto={foto.profil}
+  />
+
+  <section class="section" aria-labelledby="cerita-judul">
+    <div class="container cerita">
+      <div class="cerita__teks" data-reveal>
+        <p class="eyebrow">Cerita kami</p>
+        <h2 id="cerita-judul">Mulai dari teman, kenalan, dan saudara.</h2>
+        <p>
+          Sukarno Putro Trans didirikan dengan semangat kekeluargaan: membuka lapangan kerja bagi teman, kenalan, dan
+          saudara. Semangat itu masih terasa di cara kami bekerja. Sopir bekerja bergiliran, ada sopir cadangan yang
+          kami percaya, dan setiap kendala di jalan dibicarakan terbuka dengan klien.
+        </p>
+        <p>
+          Klien kami adalah pabrik yang butuh truk untuk mengirim hasil produksi antarkota. Bagi mereka yang terpenting
+          adalah harga yang bersaing dan jadwal yang pasti. Karena itu kami fokus pada satu jenis layanan: charter
+          truk penuh, lengkap dengan sopir dan BBM, untuk satu klien setiap kali jalan.
+        </p>
+        <ol class="lini" role="list">
+          {lini.map((l) => (
+            <li><span class="lini__tahun">{l.tahun}</span><p>{l.isi}</p></li>
+          ))}
+        </ol>
+      </div>
+      <div class="identitas" data-reveal>
+        <h3>Identitas perusahaan</h3>
+        <dl>
+          {identitas.map(([k, v]) => (
+            <div>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--subtle" aria-labelledby="kantor-judul">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Kantor</p>
+        <h2 id="kantor-judul">Silakan datang langsung.</h2>
+        <p>Banyak klien kami datang ke kantor sebelum order pertama. Kami senang menunjukkan armada dan cara kerja kami.</p>
+      </div>
+      <div class="kantor-wrap"><KantorPeta /></div>
+    </div>
+  </section>
+
+  <CtaAkhir />
+</BaseLayout>
+
+<style>
+  .cerita {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+  .cerita__teks {
+    display: grid;
+    gap: 1.1rem;
+  }
+  .cerita__teks h2 {
+    font-size: var(--text-h2);
+  }
+  .cerita__teks > p {
+    max-width: 62ch;
+  }
+  .lini {
+    display: grid;
+    gap: 0;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lini li {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--color-border-medium);
+  }
+  .lini__tahun {
+    color: var(--color-primary);
+    font-weight: 800;
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+  .identitas {
+    position: sticky;
+    top: calc(var(--nav-h) + 1.5rem);
+    padding: clamp(1.5rem, 3vw, 2rem);
+    border: 1px solid var(--color-border-medium);
+    border-radius: var(--radius-lg);
+    background: #fff;
+    box-shadow: var(--shadow-md);
+  }
+  .identitas h3 {
+    margin-bottom: 1rem;
+    font-size: var(--text-h3);
+  }
+  dl {
+    margin: 0;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 1rem;
+    padding: 0.8rem 0;
+  }
+  dl div + div {
+    border-top: 1px solid var(--color-border-subtle);
+  }
+  dt {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+  }
+  dd {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+  .kantor-wrap {
+    max-width: 880px;
+    margin-inline: auto;
+  }
+  @media (max-width: 900px) {
+    .cerita {
+      grid-template-columns: 1fr;
+    }
+    .identitas {
+      position: static;
+    }
+  }
+  @media (max-width: 420px) {
+    dl div {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+  }
+</style>

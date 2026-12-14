@@ -1,0 +1,122 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroHalaman from '../components/HeroHalaman.astro';
+import ArmadaGrid from '../components/ArmadaGrid.astro';
+import FormPenawaran from '../components/FormPenawaran.astro';
+import CtaAkhir from '../components/CtaAkhir.astro';
+import { foto } from '../content/foto';
+import { getArmada } from '../lib/cms';
+
+const armada = await getArmada();
+---
+
+<BaseLayout
+  title="Armada Truk: CDD, Fuso, Wingbox Tronton"
+  description="Armada Sukarno Putro Trans: Bingfeng, CDD Standar 18 m³, CDD Long 25 m³, Fuso Standar 35–40 m³, Fuso Long 40–46 m³, dan Wingbox Tronton 50 m³ / 18 ton. Charter penuh dengan sopir dan BBM."
+>
+  <HeroHalaman
+    eyebrow="Armada"
+    judul="Pilih truk sesuai muatan Anda."
+    pengantar="Sekitar 40 truk dari pikap Bingfeng sampai Wingbox Tronton 18 ton. Setiap unit disewa utuh untuk satu klien, lengkap dengan sopir dan BBM."
+    foto={foto.armada}
+  />
+
+  <section class="section section--dark" aria-labelledby="armada-judul">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Enam jenis truk</p>
+        <h2 id="armada-judul">Ukuran siluet sebanding dengan panjang truk aslinya.</h2>
+        <p>Klik “Minta penawaran” pada truk yang Anda incar. Jenis truknya langsung terisi di form.</p>
+      </div>
+      <ArmadaGrid form="#penawaran" />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="spek-judul">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Ringkasan spesifikasi</p>
+        <h2 id="spek-judul">Volume dan kapasitas per jenis.</h2>
+      </div>
+      <div class="tabel-wrap" tabindex="0" role="region" aria-labelledby="spek-judul">
+        <table>
+          <thead>
+            <tr><th scope="col">Jenis</th><th scope="col">Volume</th><th scope="col">Kapasitas</th><th scope="col">Cocok untuk</th></tr>
+          </thead>
+          <tbody>
+            {armada.map((t) => (
+              <tr>
+                <th scope="row">{t.nama}</th>
+                <td>{t.volume ? `${t.volume} m³` : '–'}</td>
+                <td>{t.kapasitas ? `${t.kapasitas} ton` : 'Tanyakan admin'}</td>
+                <td>{t.cocokUntuk}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="catatan">Semua unit diservis rutin tiap ±13.000 km. Unit Euro 4 diservis di bengkel resmi. Muatan tidak melebihi batas tiap jenis.</p>
+    </div>
+  </section>
+
+  <section class="section section--subtle" aria-labelledby="penawaran-judul">
+    <div class="container sempit">
+      <div class="section-head">
+        <p class="eyebrow">Belum yakin truk mana?</p>
+        <h2 id="penawaran-judul">Tulis muatan dan rutenya, admin pilihkan yang paling hemat.</h2>
+      </div>
+      <FormPenawaran />
+    </div>
+  </section>
+
+  <CtaAkhir />
+</BaseLayout>
+
+<style>
+  .sempit {
+    max-width: 820px;
+  }
+  .tabel-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--color-border-medium);
+    border-radius: var(--radius-lg);
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+  table {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  th,
+  td {
+    padding: 1rem 1.25rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--color-bg-muted);
+    color: var(--color-text-primary);
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  tbody tr + tr {
+    border-top: 1px solid var(--color-border-medium);
+  }
+  tbody th {
+    color: var(--color-text-primary);
+    white-space: nowrap;
+  }
+  td:nth-child(2),
+  td:nth-child(3) {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .catatan {
+    margin-top: 1.25rem;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+  }
+</style>
