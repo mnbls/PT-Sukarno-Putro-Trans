@@ -1,25 +1,30 @@
 ---
 // Enam tahap kerja SPT, dari order sampai bayar (sumber: wawancara).
+// Ditampilkan sebagai garis waktu: mendatar di layar lebar, menurun di layar sempit.
+import Ikon from './Ikon.astro';
 const tahap = [
-  { judul: 'Order', isi: 'Hubungi admin lewat WhatsApp atau telepon. Sebutkan rute, muatan, dan tanggal. Harga dihitung dari kubikasi, tonase, rute, dan kebutuhan tol.' },
-  { judul: 'Muat', isi: 'Sebelum berangkat Anda menerima data sopir dan truk. Ada foto saat truk tiba dan saat barang dimuat.' },
-  { judul: 'Perjalanan', isi: 'Pantau posisi truk sendiri lewat link GPS yang berlaku 24 jam. Admin siaga kalau ada pertanyaan.' },
-  { judul: 'Bongkar', isi: 'Barang dibongkar di tujuan. Kalau ada kendala di jalan, kami laporkan terbuka, bukan setelah barang sampai.' },
-  { judul: 'Tagihan', isi: 'Tagihan dikirim setelah pengiriman selesai, sesuai harga yang disepakati di awal.' },
-  { judul: 'Bayar', isi: 'Pembayaran menutup satu order. Truk siap untuk kiriman Anda berikutnya.' },
-];
+  { ikon: 'pesan', judul: 'Order', isi: 'Hubungi admin lewat WhatsApp atau telepon. Sebutkan rute, muatan, dan tanggal. Harga dihitung dari kubikasi, tonase, rute, dan kebutuhan tol.' },
+  { ikon: 'kamera', judul: 'Muat', isi: 'Sebelum berangkat Anda menerima data sopir dan truk. Ada foto saat truk tiba dan saat barang dimuat.' },
+  { ikon: 'navigasi', judul: 'Perjalanan', isi: 'Pantau posisi truk sendiri lewat link GPS yang berlaku 24 jam. Admin siaga kalau ada pertanyaan.' },
+  { ikon: 'truk', judul: 'Bongkar', isi: 'Barang dibongkar di tujuan. Kalau ada kendala di jalan, kami laporkan terbuka, bukan setelah barang sampai.' },
+  { ikon: 'email', judul: 'Tagihan', isi: 'Tagihan dikirim setelah pengiriman selesai, sesuai harga yang disepakati di awal.' },
+  { ikon: 'cek', judul: 'Bayar', isi: 'Pembayaran menutup satu order. Truk siap untuk kiriman Anda berikutnya.' },
+] as const;
 ---
 
 <ol class="alur" role="list">
   {
     tahap.map((t, i) => (
-      <li class="alur__item" data-reveal style={`transition-delay:${(i % 3) * 70}ms`}>
-        <span class="alur__no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-        <h3>
-          <span class="sr-only">Tahap {i + 1}: </span>
-          {t.judul}
-        </h3>
-        <p>{t.isi}</p>
+      <li class="alur__item" data-reveal style={`transition-delay:${i * 60}ms`}>
+        <span class="alur__titik" aria-hidden="true"><Ikon nama={t.ikon} /></span>
+        <div class="alur__isi">
+          <span class="alur__no" aria-hidden="true">Tahap {String(i + 1).padStart(2, '0')}</span>
+          <h3>
+            <span class="sr-only">Tahap {i + 1}: </span>
+            {t.judul}
+          </h3>
+          <p>{t.isi}</p>
+        </div>
       </li>
     ))
   }
@@ -27,58 +32,114 @@ const tahap = [
 
 <style>
   .alur {
+    --titik: 3.5rem;
+    --sela: clamp(1rem, 2vw, 1.5rem);
+    position: relative;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(1rem, 2.5vw, 1.5rem);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--sela);
     margin: 0;
     padding: 0;
     list-style: none;
-    counter-reset: alur;
+  }
+  /* Garis yang menyambung titik pertama sampai terakhir */
+  .alur::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--titik) / 2 - 1px);
+    left: calc((100% - 5 * var(--sela)) / 12);
+    right: calc((100% - 5 * var(--sela)) / 12);
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--color-primary) 0 10px, transparent 10px 16px);
+    opacity: 0.45;
   }
   .alur__item {
     position: relative;
     display: grid;
-    gap: 0.6rem;
+    justify-items: center;
     align-content: start;
-    padding: 1.75rem 1.5rem 1.6rem;
-    border: 1px solid var(--color-border-medium);
-    border-radius: var(--radius-lg);
-    background: #fff;
-    box-shadow: var(--shadow-sm);
-    transition:
-      box-shadow 0.3s var(--ease),
-      transform 0.3s var(--ease);
+    gap: 1.1rem;
+    text-align: center;
   }
-  .alur__item:hover {
-    box-shadow: var(--shadow-md);
-    transform: translateY(-2px);
-  }
-  .alur__no {
+  .alur__titik {
+    position: relative;
     display: grid;
     place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    margin-bottom: 0.4rem;
+    width: var(--titik);
+    height: var(--titik);
     border-radius: 50%;
-    background: var(--color-primary-light);
+    background: #fff;
     color: var(--color-primary);
-    font-weight: 800;
-    font-size: 0.95rem;
+    box-shadow:
+      0 0 0 2px var(--color-primary),
+      0 0 0 8px #fff,
+      var(--shadow-md);
+    transition:
+      background-color 0.3s var(--ease),
+      color 0.3s var(--ease);
+  }
+  .alur__titik :global(svg) {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+  .alur__item:first-child .alur__titik,
+  .alur__item:last-child .alur__titik,
+  .alur__item:hover .alur__titik {
+    background: var(--color-primary);
+    color: #fff;
+  }
+  .alur__isi {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .alur__no {
+    color: var(--color-primary);
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
   h3 {
-    font-size: var(--text-h3);
+    font-size: 1.2rem;
   }
   p {
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
+    line-height: 1.55;
   }
-  @media (max-width: 900px) {
-    .alur {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 560px) {
+
+  /* Layar sempit: garis waktu menurun di sisi kiri */
+  @media (max-width: 1000px) {
     .alur {
       grid-template-columns: 1fr;
+      gap: 0;
+      max-width: 640px;
+      margin-inline: auto;
+    }
+    .alur::before {
+      top: calc(var(--titik) / 2);
+      bottom: calc(var(--titik) / 2);
+      left: calc(var(--titik) / 2 - 1px);
+      right: auto;
+      width: 2px;
+      height: auto;
+      background: repeating-linear-gradient(180deg, var(--color-primary) 0 10px, transparent 10px 16px);
+    }
+    .alur__item {
+      grid-template-columns: var(--titik) 1fr;
+      justify-items: start;
+      align-items: start;
+      gap: 1.25rem;
+      padding-bottom: 1.75rem;
+      text-align: left;
+    }
+    .alur__item:last-child {
+      padding-bottom: 0;
+    }
+    .alur__isi {
+      padding-top: 0.35rem;
+    }
+    p {
+      font-size: 0.9375rem;
     }
   }
 </style>
