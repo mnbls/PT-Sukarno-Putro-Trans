@@ -68,7 +68,7 @@ Hanya muncul halus (`[data-reveal]`: opacity + 20 px, 0.7 s, ease-out) dan hover
 
 ## Foto
 
-`src/content/foto.ts` berisi foto Unsplash sebagai **pengganti sementara**. Ganti dengan foto armada SPT asli (tanpa orang, tanpa nopol yang terbaca) begitu tersedia. Jangan pakai foto papan jadwal atau foto berisi wajah mahasiswa dari laporan wawancara.
+`src/content/foto.ts` berisi foto Pexels (truk Indonesia, disimpan di `public/foto/`) sebagai **pengganti sementara**. Ganti dengan foto armada SPT asli (tanpa orang, tanpa nopol yang terbaca) begitu tersedia. Jangan pakai foto papan jadwal atau foto berisi wajah mahasiswa dari laporan wawancara.
 
 ## Yang tidak boleh
 
