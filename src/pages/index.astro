@@ -345,11 +345,15 @@ const fakta = [
   }
 
   /* Penawaran */
+  /* Form di tengah, kartu kantor selebar kontainer di bawahnya (keterangan kiri, peta kanan) */
   .penawaran {
     display: grid;
-    grid-template-columns: 1.25fr 1fr;
     gap: clamp(1.25rem, 3vw, 2rem);
-    align-items: stretch;
+  }
+  .penawaran > :global(:first-child) {
+    width: 100%;
+    max-width: 860px;
+    margin-inline: auto;
   }
 
   @media (max-width: 900px) {

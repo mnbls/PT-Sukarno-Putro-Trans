@@ -8,6 +8,7 @@ const peta = `https://maps.google.com/maps?q=${kontak.lat},${kontak.lng}&z=16&hl
 const tel = `tel:+${kontak.telepon.replace(/\D/g, '').replace(/^0/, '62')}`;
 ---
 
+<div class="kantor-wadah">
 <div class="kantor">
   <div class="kantor__info">
     <h3>Kantor SPT</h3>
@@ -27,9 +28,16 @@ const tel = `tel:+${kontak.telepon.replace(/\D/g, '').replace(/^0/, '62')}`;
     loading="lazy"
     referrerpolicy="no-referrer-when-downgrade"></iframe>
 </div>
+</div>
 
 <style>
+  /* Lebar kartu sendiri yang menentukan tata letak: berdampingan kalau cukup lebar */
+  .kantor-wadah {
+    container-type: inline-size;
+    height: 100%;
+  }
   .kantor {
+    height: 100%;
     display: grid;
     grid-template-rows: auto 1fr;
     overflow: hidden;
@@ -77,5 +85,20 @@ const tel = `tel:+${kontak.telepon.replace(/\D/g, '').replace(/^0/, '62')}`;
     height: 100%;
     border: 0;
     border-top: 1px solid var(--color-border-medium);
+  }
+  @container (min-width: 620px) {
+    .kantor {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      grid-template-rows: none;
+    }
+    .kantor__info {
+      align-content: center;
+      padding: clamp(1.75rem, 4cqi, 2.5rem);
+    }
+    .kantor__peta {
+      min-height: 340px;
+      border-top: 0;
+      border-left: 1px solid var(--color-border-medium);
+    }
   }
 </style>
