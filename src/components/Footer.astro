@@ -19,8 +19,7 @@ const menu = [
   <div class="container footer__grid">
     <div class="footer__brand">
       <a class="logo" href="/" aria-label="Sukarno Putro Trans, ke beranda">
-        <span class="logo__badge">{kontak.singkatan}</span>
-        <span class="logo__text">Sukarno Putro<br />Trans</span>
+        <img class="logo__img" src="/logo-spt-terang.png" alt="" width="772" height="144" loading="lazy" />
       </a>
       <p>Sewa truk charter lengkap dengan sopir dan BBM untuk pabrik di Jawa dan Bali. Usaha berjalan sejak 2009.</p>
       <a class="footer__wa" href={urlWa(kontak.telepon, 'Halo SPT, saya ingin tanya soal sewa truk.')} target="_blank" rel="noopener">
@@ -81,21 +80,10 @@ const menu = [
     color: #fff;
     text-decoration: none;
   }
-  .logo__badge {
-    display: grid;
-    place-items: center;
-    height: 2.5rem;
-    padding-inline: 0.65rem;
-    border-radius: var(--radius-sm);
-    background: var(--color-primary);
-    font-weight: 800;
-    font-size: 1.05rem;
-    letter-spacing: 0.04em;
-  }
-  .logo__text {
-    font-weight: 700;
-    font-size: 0.875rem;
-    line-height: 1.15;
+  .logo__img {
+    display: block;
+    width: auto;
+    height: 52px;
   }
   .footer__wa {
     display: inline-flex;

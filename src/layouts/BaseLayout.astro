@@ -23,6 +23,7 @@ const schema = {
   name: kontak.namaPerusahaan,
   alternateName: kontak.singkatan,
   url: site,
+  logo: `${site}/icon-512.png`,
   telephone: `+${nomorWa(kontak.telepon)}`,
   foundingDate: '2017-11-27',
   areaServed: ['Jawa', 'Bali'],
@@ -49,7 +50,9 @@ const jsonLd = JSON.stringify(schema).replace(/</g, '\\u003c');
     <title>{judul}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={judul} />
