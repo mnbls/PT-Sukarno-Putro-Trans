@@ -11,7 +11,7 @@ export const siteSettings = defineType({
       name: 'telepon',
       title: 'Nomor WhatsApp / telepon',
       type: 'string',
-      description: 'Contoh: 0851-7418-4774. Dipakai untuk semua tombol WhatsApp.',
+      description: 'Contoh: 0813-2882-2001. Dipakai untuk semua tombol WhatsApp.',
     }),
     defineField({ name: 'alamat', title: 'Alamat (jalan)', type: 'string' }),
     defineField({ name: 'kota', title: 'Kota, provinsi, kode pos', type: 'string' }),

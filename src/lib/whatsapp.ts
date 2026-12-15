@@ -1,6 +1,6 @@
 // Semua tautan WhatsApp lewat sini supaya format nomor dan pesan seragam.
 
-/** 0851-7418-4774 / +62 851 7418 4774 → 6285174184774 */
+/** 0813-2882-2001 / +62 813 2882 2001 → 6281328822001 */
 export function nomorWa(telepon: string): string {
   return telepon.replace(/\D/g, '').replace(/^0/, '62');
 }
