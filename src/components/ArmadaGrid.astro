@@ -1,7 +1,10 @@
 ---
-// Kartu armada. Siluet digambar dengan skala yang sama, jadi besar-kecilnya truk bisa dibandingkan.
+// Kartu armada. Semua siluet digambar dengan panjang yang sama supaya seragam;
+// bentuk tiap jenis (pikap, box, wingbox, jumlah sumbu, tinggi bak) tetap berbeda.
 import TrukSiluet from './TrukSiluet.astro';
 import { getArmada } from '../lib/cms';
+
+const PANJANG_SERAGAM = 8.6; // meter
 
 interface Props {
   /** tujuan tautan "minta penawaran": '#penawaran' untuk form di halaman yang sama, atau '/kontak/' */
@@ -9,7 +12,6 @@ interface Props {
 }
 const { form = '/kontak/' } = Astro.props;
 const armada = await getArmada();
-const terpanjang = Math.max(...armada.map((t) => t.panjang));
 const href = (id: string) => (form.startsWith('#') ? form : `${form}?truk=${id}#penawaran`);
 ---
 
@@ -18,8 +20,8 @@ const href = (id: string) => (form.startsWith('#') ? form : `${form}?truk=${id}#
     armada.map((t, i) => (
       <li class="kartu" data-reveal style={`transition-delay:${(i % 3) * 70}ms`}>
         <div class="kartu__visual">
-          <div class="kartu__truk" style={`width:${(t.panjang / terpanjang) * 88}%`}>
-            <TrukSiluet truk={t} nomor={`0${i + 1}`} />
+          <div class="kartu__truk">
+            <TrukSiluet truk={{ ...t, panjang: PANJANG_SERAGAM }} nomor={`0${i + 1}`} />
           </div>
         </div>
         <div class="kartu__isi">
@@ -75,6 +77,7 @@ const href = (id: string) => (form.startsWith('#') ? form : `${form}?truk=${id}#
     overflow: hidden;
   }
   .kartu__truk {
+    width: 82%;
     margin-bottom: 11%;
     transition: transform 0.5s var(--ease);
   }
