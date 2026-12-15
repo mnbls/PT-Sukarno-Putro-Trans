@@ -28,13 +28,11 @@ import { foto } from '../content/foto';
 <style>
   .kontak {
     display: grid;
-    grid-template-columns: 1.25fr 1fr;
     gap: clamp(1.25rem, 3vw, 2rem);
-    align-items: stretch;
   }
-  @media (max-width: 900px) {
-    .kontak {
-      grid-template-columns: 1fr;
-    }
+  .kontak > :global(:first-child) {
+    width: 100%;
+    max-width: 860px;
+    margin-inline: auto;
   }
 </style>
