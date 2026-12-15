@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 
-Sitemap: https://sukarnoputrotrans.com/sitemap-index.xml
+Sitemap: https://sukarno-putro-trans.vercel.app/sitemap-index.xml
