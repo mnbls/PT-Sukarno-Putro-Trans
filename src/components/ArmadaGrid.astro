@@ -4,10 +4,10 @@ import TrukSiluet from './TrukSiluet.astro';
 import { getArmada } from '../lib/cms';
 
 interface Props {
-  /** tujuan tautan "minta penawaran": '#penawaran' untuk form di halaman yang sama, atau '/kontak' */
+  /** tujuan tautan "minta penawaran": '#penawaran' untuk form di halaman yang sama, atau '/kontak/' */
   form?: string;
 }
-const { form = '/kontak' } = Astro.props;
+const { form = '/kontak/' } = Astro.props;
 const armada = await getArmada();
 const terpanjang = Math.max(...armada.map((t) => t.panjang));
 const href = (id: string) => (form.startsWith('#') ? form : `${form}?truk=${id}#penawaran`);

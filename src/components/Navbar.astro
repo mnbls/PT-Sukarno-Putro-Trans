@@ -7,10 +7,10 @@ const kontak = await getKontak();
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const menu = [
   { href: '/', label: 'Beranda' },
-  { href: '/armada', label: 'Armada' },
-  { href: '/layanan', label: 'Layanan' },
-  { href: '/profil', label: 'Profil' },
-  { href: '/kontak', label: 'Kontak' },
+  { href: '/armada/', label: 'Armada' },
+  { href: '/layanan/', label: 'Layanan' },
+  { href: '/profil/', label: 'Profil' },
+  { href: '/kontak/', label: 'Kontak' },
 ];
 ---
 
@@ -26,7 +26,7 @@ const menu = [
         {
           menu.map((m) => (
             <li>
-              <a href={m.href} class="nav-link" aria-current={path === m.href ? 'page' : undefined}>
+              <a href={m.href} class="nav-link" aria-current={path === (m.href.replace(/\/$/, '') || '/') ? 'page' : undefined}>
                 {m.label}
               </a>
             </li>
@@ -35,7 +35,7 @@ const menu = [
       </ul>
     </nav>
 
-    <a class="btn btn-primary navbar__cta" href="/kontak">Minta Penawaran</a>
+    <a class="btn btn-primary navbar__cta" href="/kontak/">Minta Penawaran</a>
 
     <button class="navbar__toggle" type="button" aria-expanded="false" aria-controls="menu-mobile">
       <Ikon nama="menu" class="ikon-buka" />
@@ -49,7 +49,7 @@ const menu = [
       {
         menu.map((m) => (
           <li>
-            <a href={m.href} aria-current={path === m.href ? 'page' : undefined}>
+            <a href={m.href} aria-current={path === (m.href.replace(/\/$/, '') || '/') ? 'page' : undefined}>
               {m.label}
               <Ikon nama="panah" />
             </a>
@@ -57,7 +57,7 @@ const menu = [
         ))
       }
     </ul>
-    <a class="btn btn-primary" href="/kontak">Minta Penawaran</a>
+    <a class="btn btn-primary" href="/kontak/">Minta Penawaran</a>
   </nav>
 </header>
 

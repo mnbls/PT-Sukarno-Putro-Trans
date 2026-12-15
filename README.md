@@ -1,6 +1,6 @@
 # Website PT. Sukarno Putro Trans
 
-Company profile jasa sewa truk charter (truk + sopir + BBM) untuk pabrik di Jawa dan Bali. Dibangun dengan Astro (statis), vanilla CSS, dan Sanity CMS, lalu di-deploy ke Cloudflare Workers sebagai aset statis.
+Company profile jasa sewa truk charter (truk + sopir + BBM) untuk pabrik di Jawa dan Bali. Dibangun dengan Astro (statis), vanilla CSS, dan Sanity CMS, lalu di-deploy ke Vercel (utama: https://sukarno-putro-trans.vercel.app). Cloudflare Workers tetap bisa dipakai, tapi alamat `*.workers.dev` diblokir sebagian provider di Indonesia.
 
 ## Perintah
 
@@ -10,7 +10,8 @@ Company profile jasa sewa truk charter (truk + sopir + BBM) untuk pabrik di Jawa
 | `npm run dev` | Server lokal di `localhost:4321` |
 | `npm run build` | Build statis ke `dist/` |
 | `npm run check` | Tes unit + build (jalankan sebelum push) |
-| `npx wrangler deploy` | Deploy `dist/` ke Cloudflare (setelah `npm run build`) |
+| `npx vercel deploy --prod` | Deploy ke Vercel (utama). Header keamanan di `vercel.json` |
+| `npx wrangler deploy` | Deploy `dist/` ke Cloudflare (cadangan, setelah `npm run build`). Header di `public/_headers` |
 
 ## Struktur
 
