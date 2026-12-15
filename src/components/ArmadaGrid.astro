@@ -1,8 +1,9 @@
 ---
-// Kartu armada. Semua siluet digambar dengan panjang yang sama supaya seragam;
-// bentuk tiap jenis (pikap, box, wingbox, jumlah sumbu, tinggi bak) tetap berbeda.
+// Kartu armada. Tiap jenis memakai foto contoh dari content/foto.ts;
+// jenis tanpa foto (misalnya tambahan dari Sanity) jatuh ke siluet TrukSiluet.
 import TrukSiluet from './TrukSiluet.astro';
 import { getArmada } from '../lib/cms';
+import { fotoUnit } from '../content/foto';
 
 const PANJANG_SERAGAM = 8.6; // meter
 
@@ -19,11 +20,23 @@ const href = (id: string) => (form.startsWith('#') ? form : `${form}?truk=${id}#
   {
     armada.map((t, i) => (
       <li class="kartu" data-reveal style={`transition-delay:${(i % 3) * 70}ms`}>
-        <div class="kartu__visual">
-          <div class="kartu__truk">
-            <TrukSiluet truk={{ ...t, panjang: PANJANG_SERAGAM }} nomor={`0${i + 1}`} />
+        {fotoUnit[t.id] ? (
+          <figure class="kartu__visual kartu__visual--foto">
+            <img src={fotoUnit[t.id].src} alt={fotoUnit[t.id].alt} width="1200" height="675" loading="lazy" decoding="async" />
+            <span class="kartu__label">Contoh unit</span>
+            {fotoUnit[t.id].kredit && (
+              <figcaption class="kartu__kredit">
+                <a href={fotoUnit[t.id].kredit!.url} target="_blank" rel="noopener">{fotoUnit[t.id].kredit!.teks}</a>
+              </figcaption>
+            )}
+          </figure>
+        ) : (
+          <div class="kartu__visual">
+            <div class="kartu__truk">
+              <TrukSiluet truk={{ ...t, panjang: PANJANG_SERAGAM }} nomor={`0${i + 1}`} />
+            </div>
           </div>
-        </div>
+        )}
         <div class="kartu__isi">
           <h3>{t.nama}</h3>
           <p class="kartu__spek">
@@ -75,6 +88,52 @@ const href = (id: string) => (form.startsWith('#') ? form : `${form}?truk=${id}#
       linear-gradient(180deg, transparent 86%, #e8dcdc 86%, #e8dcdc 87%, transparent 87%),
       linear-gradient(180deg, #fff 0%, #f6eeee 100%);
     overflow: hidden;
+  }
+  .kartu__visual--foto {
+    position: relative;
+    display: block;
+    margin: 0;
+    padding: 0;
+    background: #2a0d0f;
+  }
+  .kartu__visual--foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease);
+  }
+  .kartu:hover .kartu__visual--foto img {
+    transform: scale(1.04);
+  }
+  .kartu__label {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.6rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-pill);
+    background: rgb(20 6 7 / 0.62);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    backdrop-filter: blur(4px);
+  }
+  .kartu__kredit {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: 1.2rem 0.6rem 0.4rem;
+    background: linear-gradient(180deg, transparent, rgb(20 6 7 / 0.7));
+    font-size: 0.65rem;
+    text-align: right;
+  }
+  .kartu__kredit a {
+    color: rgb(255 255 255 / 0.9);
+    text-decoration: none;
+  }
+  .kartu__kredit a:hover {
+    text-decoration: underline;
   }
   .kartu__truk {
     width: 82%;

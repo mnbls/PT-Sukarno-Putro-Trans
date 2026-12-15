@@ -51,7 +51,7 @@ Aturan: merah dipakai untuk aksi dan aksen, tidak untuk latar luas. Latar gelap 
 | --- | --- |
 | `Navbar` | Transparan di atas hero, putih saat di-scroll >24 px. Menu tengah, tombol "Minta Penawaran" kanan. Di ≤900 px menjadi menu layar penuh (Esc menutup). |
 | `HeroHalaman` | Hero foto untuk halaman dalam: eyebrow, h1, pengantar, slot untuk tombol. |
-| `ArmadaGrid` | Kartu armada di section gelap. Siluet `TrukSiluet` digambar dengan panjang seragam 8,6 m untuk semua jenis: ukuran sama, bentuk (kabin, bak, sumbu) beda. Tautan mengisi jenis truk di form (`data-truk` atau `?truk=id`). Di ≤600 px menjadi baris geser dengan scroll-snap. |
+| `ArmadaGrid` | Kartu armada di section gelap. Tiap jenis memakai foto contoh 16:9 dari `fotoUnit` (`content/foto.ts`) dengan label "Contoh unit" dan kredit bila lisensi memintanya; jenis tanpa foto jatuh ke siluet `TrukSiluet`. Tautan mengisi jenis truk di form (`data-truk` atau `?truk=id`). Di ≤600 px menjadi baris geser dengan scroll-snap. |
 | `BuktiPengiriman` | Empat poin transparansi dengan ikon dalam kotak merah muda. |
 | `AlurKerja` | Enam kartu bernomor (Order → Bayar). |
 | `FormPenawaran` | Kartu putih; field wajib "dari" dan "tujuan" dengan galat inline. Submit membuka wa.me dengan pesan tersusun. Prop `judul` = `h2`/`h3` mengikuti struktur halaman. |
