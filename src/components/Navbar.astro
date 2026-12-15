@@ -17,8 +17,8 @@ const menu = [
 <header class="navbar" id="navbar">
   <div class="container navbar__inner">
     <a class="logo" href="/" aria-label={`${kontak.namaPerusahaan}, ke beranda`}>
-      <span class="logo__badge">{kontak.singkatan}</span>
-      <span class="logo__text">Sukarno Putro<br />Trans</span>
+      <img class="logo__img logo__img--terang" src="/logo-spt-terang.png" alt="" width="772" height="144" />
+      <img class="logo__img logo__img--warna" src="/logo-spt.png" alt="" width="772" height="144" />
     </a>
 
     <nav class="navbar__nav" aria-label="Menu utama">
@@ -109,22 +109,23 @@ const menu = [
     gap: 0.6rem;
     text-decoration: none;
   }
-  .logo__badge {
-    display: grid;
-    place-items: center;
-    height: 2.5rem;
-    padding-inline: 0.65rem;
-    border-radius: var(--radius-sm);
-    background: var(--color-primary);
-    color: #fff;
-    font-weight: 800;
-    font-size: 1.05rem;
-    letter-spacing: 0.04em;
+  /* Logo resmi: versi putih di atas foto, versi berwarna saat navbar putih */
+  .logo__img {
+    display: block;
+    width: auto;
+    height: 52px;
   }
-  .logo__text {
-    font-weight: 700;
-    font-size: 0.875rem;
-    line-height: 1.15;
+  .logo__img--warna,
+  .navbar--solid .logo__img--terang {
+    display: none;
+  }
+  .navbar--solid .logo__img--warna {
+    display: block;
+  }
+  @media (max-width: 400px) {
+    .logo__img {
+      height: 38px;
+    }
   }
   .navbar__nav ul {
     display: flex;
