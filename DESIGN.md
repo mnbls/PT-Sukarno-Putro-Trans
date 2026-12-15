@@ -53,7 +53,9 @@ Aturan: merah dipakai untuk aksi dan aksen, tidak untuk latar luas. Latar gelap 
 | `HeroHalaman` | Hero foto untuk halaman dalam: eyebrow, h1, pengantar, slot untuk tombol. |
 | `ArmadaGrid` | Kartu armada di section gelap. Tiap jenis memakai foto contoh 16:9 dari `fotoUnit` (`content/foto.ts`) dengan label "Contoh unit" dan kredit bila lisensi memintanya; jenis tanpa foto jatuh ke siluet `TrukSiluet`. Tautan mengisi jenis truk di form (`data-truk` atau `?truk=id`). Di ≤600 px menjadi baris geser dengan scroll-snap. |
 | `BuktiPengiriman` | Empat poin transparansi dengan ikon dalam kotak merah muda. |
-| `AlurKerja` | Enam kartu bernomor (Order → Bayar). |
+| `AlurKerja` | Garis waktu enam tahap dengan ikon di titik bulat dan garis putus-putus merah. Mendatar 6 kolom di atas 1000 px, menurun di sisi kiri di bawahnya. Titik pertama dan terakhir terisi merah. |
+| `PetaJangkauan` | Peta Jawa–Bali (Natural Earth, domain publik) di section gelap: daratan merah bergradasi, busur putus-putus dari kantor SPT ke kota besar, label kantor putih berdenyut. Di ≤600 px nama kota disembunyikan, tinggal titik. |
+| `Faq` | Dua kolom: kepala lengket di kiri dengan tombol WhatsApp, akordeon `<details>` di kanan; ikon plus berputar jadi silang. Ikut menulis JSON-LD FAQPage. Jawaban hanya dari data wawancara. |
 | `FormPenawaran` | Kartu putih; field wajib "dari" dan "tujuan" dengan galat inline. Submit membuka wa.me dengan pesan tersusun. Prop `judul` = `h2`/`h3` mengikuti struktur halaman. |
 | `KantorPeta` | Alamat, telepon, jam, tombol Google Maps, dan iframe peta. |
 | `CtaAkhir` | Kartu foto + teks yang menjembatani section terang dan footer gelap. |

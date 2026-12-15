@@ -147,6 +147,10 @@ textarea {
 .section--subtle {
   background: var(--color-bg-subtle);
 }
+/* Pita CTA penutup menyambung warna section di atasnya */
+.section--subtle + .cta {
+  --cta-atas: var(--color-bg-subtle);
+}
 
 .section--dark {
   background: var(--color-surface-dark);

@@ -1,0 +1,161 @@
+---
+// Pertanyaan yang biasa ditanyakan calon klien pabrik. Semua jawaban diambil dari wawancara
+// (docs/data-perusahaan.md); jangan tambah janji yang belum dijalankan perusahaan.
+import Ikon from './Ikon.astro';
+import { getKontak } from '../lib/cms';
+import { urlWa } from '../lib/whatsapp';
+
+const kontak = await getKontak();
+
+const tanya = [
+  {
+    q: 'Bagaimana harga sewa truk dihitung?',
+    a: 'Harga dihitung dari kubikasi, tonase, rute, dan kebutuhan tol. Kirim rute dan perkiraan muatan lewat WhatsApp, admin membalas dengan pilihan truk dan harganya.',
+  },
+  {
+    q: 'Apakah harga sudah termasuk sopir dan BBM?',
+    a: 'Ya. Setiap sewa adalah satu truk utuh lengkap dengan sopir dan BBM.',
+  },
+  {
+    q: 'Bisakah barang saya digabung dengan muatan lain supaya lebih murah?',
+    a: 'Tidak. SPT hanya melayani charter penuh: satu truk untuk satu klien setiap kali jalan, tanpa barang campuran atau titipan. Untuk kiriman kecil, ada pikap Bingfeng berkapasitas 1–1,5 ton.',
+  },
+  {
+    q: 'Ke mana saja truk SPT bisa jalan?',
+    a: 'Ke tujuan di seluruh Jawa dan Bali. Truk berangkat dari Sukoharjo, Jawa Tengah.',
+  },
+  {
+    q: 'Bagaimana saya tahu truk dan barang saya aman?',
+    a: 'Sebelum berangkat Anda menerima nomor polisi, KTP, SIM, STNK, dan nomor telepon sopir. Ada foto saat truk tiba dan saat barang dimuat, dan posisi truk bisa Anda pantau sendiri lewat link GPS yang berlaku 24 jam.',
+  },
+  {
+    q: 'Apa yang terjadi kalau truk mogok atau ada kecelakaan?',
+    a: 'Kalau barang mendesak, SPT mengirim truk susulan atau minta bantuan rekanan ekspedisi terdekat. Setiap kejadian dicatat dalam berita acara yang ditandatangani dua pihak, lalu ganti rugi dibayarkan sesuai isinya.',
+  },
+  {
+    q: 'Kapan pembayaran dilakukan?',
+    a: 'Tagihan dikirim setelah pengiriman selesai, sesuai harga yang disepakati di awal. Pembayaran menutup satu order.',
+  },
+  {
+    q: 'Bolehkah saya datang langsung ke kantor?',
+    a: `Boleh. Kantor ada di ${kontak.alamat}, ${kontak.kota}. ${kontak.jamKantor}`,
+  },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: tanya.map((t) => ({ '@type': 'Question', name: t.q, acceptedAnswer: { '@type': 'Answer', text: t.a } })),
+};
+---
+
+<div class="faq">
+  <div class="faq__kepala" data-reveal>
+    <p class="eyebrow">Tanya jawab</p>
+    <h2 id="faq-judul">Yang sering ditanyakan pabrik sebelum order.</h2>
+    <p>Belum menemukan jawabannya? Admin kami membalas lewat WhatsApp, termasuk di luar jam kantor.</p>
+    <a class="btn btn-wa" href={urlWa(kontak.telepon, 'Halo SPT, saya mau bertanya soal sewa truk.')} target="_blank" rel="noopener">
+      <Ikon nama="wa" /> Tanya lewat WhatsApp
+    </a>
+  </div>
+
+  <div class="faq__daftar" data-reveal>
+    {
+      tanya.map((t, i) => (
+        <details class="faq__item" open={i === 0}>
+          <summary>
+            <span>{t.q}</span>
+            <Ikon nama="plus" />
+          </summary>
+          <p>{t.a}</p>
+        </details>
+      ))
+    }
+  </div>
+</div>
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+<style>
+  .faq {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+  .faq__kepala {
+    position: sticky;
+    top: calc(var(--nav-h) + 2rem);
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  .faq__kepala p:not(.eyebrow) {
+    color: var(--color-text-secondary);
+  }
+  .faq__daftar {
+    border-top: 1px solid var(--color-border-medium);
+  }
+  .faq__item {
+    border-bottom: 1px solid var(--color-border-medium);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 1.25rem 0;
+    font-weight: 700;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary :global(svg) {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0.3rem;
+    box-sizing: content-box;
+    border-radius: 50%;
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    transition:
+      transform 0.3s var(--ease),
+      background-color 0.3s var(--ease),
+      color 0.3s var(--ease);
+  }
+  summary:hover {
+    color: var(--color-primary);
+  }
+  .faq__item[open] summary :global(svg) {
+    transform: rotate(45deg);
+    background: var(--color-primary);
+    color: #fff;
+  }
+  .faq__item p {
+    max-width: 62ch;
+    margin: -0.25rem 0 0;
+    padding: 0 2.5rem 1.4rem 0;
+    color: var(--color-text-secondary);
+  }
+  @media (max-width: 900px) {
+    .faq {
+      grid-template-columns: 1fr;
+    }
+    .faq__kepala {
+      position: static;
+    }
+  }
+  @media (max-width: 480px) {
+    summary {
+      font-size: 1rem;
+    }
+    .faq__item p {
+      padding-right: 0;
+    }
+  }
+</style>
