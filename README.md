@@ -41,4 +41,4 @@ Isian Studio menimpa konten bawaan. Field yang dikosongkan tetap memakai nilai b
 - Foto armada SPT sendiri (sekarang foto contoh), tanpa orang dan tanpa nopol terbaca.
 - Jam kantor lengkap dan jumlah unit per jenis truk.
 - Kapasitas ton untuk CDD Long dan Fuso Standar (sekarang tampil "tanya").
-- Domain. Sementara ditulis `sukarnoputrotrans.com` di `astro.config.mjs` dan `public/robots.txt`.
+- Domain sendiri (mis. sukarnoputrotrans.com atau .co.id). Sekarang situs memakai `sukarno-putro-trans.vercel.app`; setelah domain dibeli, ganti di `astro.config.mjs` dan `public/robots.txt`.

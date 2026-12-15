@@ -24,7 +24,7 @@ const cms = projectId
   : [];
 
 export default defineConfig({
-  site: env.SITE_URL || 'https://sukarnoputrotrans.com',
+  site: env.SITE_URL || 'https://sukarno-putro-trans.vercel.app',
   output: 'static',
   integrations: [...cms, sitemap({ filter: (page) => !page.includes('/admin') })],
 });
