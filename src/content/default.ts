@@ -4,7 +4,7 @@
 export interface Kontak {
   namaPerusahaan: string;
   singkatan: string;
-  telepon: string; // format lokal, mis. 0851-7418-4774
+  telepon: string; // format lokal, mis. 0813-2882-2001
   alamat: string;
   kota: string;
   jamKantor: string;
@@ -29,7 +29,7 @@ export interface Truk {
 export const kontakBawaan: Kontak = {
   namaPerusahaan: 'PT. Sukarno Putro Trans',
   singkatan: 'SPT',
-  telepon: '0851-7418-4774',
+  telepon: '0813-2882-2001',
   alamat: 'Jl. Pramuka No.83, Pabrik, Wirun, Kec. Mojolaban',
   kota: 'Kabupaten Sukoharjo, Jawa Tengah 57554',
   jamKantor: 'Kantor tutup pukul 16.00. Order dan pemantauan dilayani 24 jam.',
