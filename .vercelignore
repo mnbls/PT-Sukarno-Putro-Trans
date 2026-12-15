@@ -1,0 +1,12 @@
+# Jangan unggah ke Vercel: catatan internal, rahasia lokal, dan hasil build lama
+docs/
+PRODUCT.md
+.impeccable/
+.env
+.env.*
+!.env.example
+.dev.vars*
+.wrangler/
+dist/
+.astro/
+node_modules/
