@@ -1,6 +1,6 @@
 # Website PT. Sukarno Putro Trans
 
-Company profile jasa sewa truk charter (truk + sopir + BBM) untuk pabrik di Jawa dan Bali. Dibangun dengan Astro (statis), vanilla CSS, dan Sanity CMS, lalu di-deploy ke Vercel (utama: https://sukarno-putro-trans.vercel.app). Cloudflare Workers tetap bisa dipakai, tapi alamat `*.workers.dev` diblokir sebagian provider di Indonesia.
+Company profile jasa sewa truk charter (truk + sopir + BBM) untuk pabrik di Jawa dan Bali. Dibangun dengan Astro (statis), vanilla CSS, dan Sanity CMS, lalu di-deploy ke Vercel (utama: https://sukarnoputrotrans.my.id). Cloudflare Workers tetap bisa dipakai, tapi alamat `*.workers.dev` diblokir sebagian provider di Indonesia.
 
 ## Perintah
 
@@ -41,4 +41,4 @@ Isian Studio menimpa konten bawaan. Field yang dikosongkan tetap memakai nilai b
 - Foto armada SPT sendiri (sekarang foto contoh), tanpa orang dan tanpa nopol terbaca.
 - Jam kantor lengkap dan jumlah unit per jenis truk.
 - Kapasitas ton untuk CDD Long dan Fuso Standar (sekarang tampil "tanya").
-- Domain sendiri (mis. sukarnoputrotrans.com atau .co.id). Sekarang situs memakai `sukarno-putro-trans.vercel.app`; setelah domain dibeli, ganti di `astro.config.mjs` dan `public/robots.txt`.
+- Domain `sukarnoputrotrans.my.id` (IDwebhost, nameserver Vercel) jatuh tempo 16 Desember 2027; perpanjang Rp22.000 per tahun.
