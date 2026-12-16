@@ -11,8 +11,8 @@
   --color-primary-light: #fdecec;
   --color-accent: #ffb8b2; /* sorotan di atas foto atau permukaan gelap */
 
-  --color-whatsapp: #13843f;
-  --color-whatsapp-hover: #0f6f35;
+  --color-whatsapp: #3b7257;
+  --color-whatsapp-hover: #2f5e47;
 
   /* Permukaan */
   --color-bg-canvas: #ffffff;
@@ -239,7 +239,7 @@ textarea {
 .btn-wa {
   background: var(--color-whatsapp);
   color: #fff;
-  box-shadow: 0 8px 20px -10px rgb(19 132 63 / 0.6);
+  box-shadow: 0 8px 20px -12px rgb(59 114 87 / 0.5);
 }
 
 .btn-wa:hover {
