@@ -13,7 +13,7 @@ interface Props {
 
 const { title, description } = Astro.props;
 const kontak = await getKontak();
-const site = (Astro.site?.href ?? 'https://sukarno-putro-trans.vercel.app/').replace(/\/$/, '');
+const site = (Astro.site?.href ?? 'https://sukarnoputrotrans.my.id/').replace(/\/$/, '');
 const canonical = new URL(Astro.url.pathname, site).href;
 const judul = title.includes('Sukarno Putro Trans') ? title : `${title} | Sukarno Putro Trans`;
 
