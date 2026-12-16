@@ -20,7 +20,7 @@ Pesan utamanya **kepastian dan transparansi**: setiap janji disertai mekanismeny
 | `--color-primary-hover` / `-active` | `#a51217` / `#8a0f13` | Hover, teks galat |
 | `--color-primary-light` | `#fdecec` | Latar ikon, fokus input |
 | `--color-accent` | `#ffb8b2` | Sorotan di atas foto/permukaan gelap (baris terakhir judul hero, spesifikasi kartu armada) |
-| `--color-whatsapp` | `#13843f` | Semua tombol WhatsApp (lebih gelap dari hijau resmi supaya teks putih lolos AA) |
+| `--color-whatsapp` | `#3b7257` | Semua tombol WhatsApp: hijau sage yang kalem (permintaan pemilik), teks putih tetap lolos AA |
 | `--color-surface-dark` | `#2a0d0f` | Section armada/jaminan, footer, bagian bawah CTA akhir |
 | `--color-bg-subtle` | `#faf7f7` | Section selang-seling, isian form |
 | `--color-text-primary` / `-secondary` / `-muted` | `#231415` / `#5a4546` / `#77605f` | Judul, isi, keterangan |
