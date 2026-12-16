@@ -22,9 +22,9 @@
   ],
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "www.sukarnoputrotrans.my.id" }],
-      "destination": "https://sukarnoputrotrans.my.id/:path*",
+      "destination": "https://sukarnoputrotrans.my.id/$1",
       "permanent": true
     }
   ]
