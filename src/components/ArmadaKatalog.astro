@@ -1,7 +1,9 @@
 ---
 // Katalog armada: foto besar di kiri, daftar enam jenis di kanan. Tiap baris punya batang volume
 // berskala sama (0–50 m³) supaya ukuran truk bisa dibandingkan sekilas. Baris memakai <details name>
-// jadi tetap bisa dibuka tanpa JS; JS hanya menyelaraskan foto dan angka besar.
+// jadi tetap bisa dibuka tanpa JS. Dengan JS, unit berganti mengikuti guliran:
+// - tahan: layar lebar yang muat; katalog diam di layar dan tiap langkah gulir memilih jenis berikutnya
+// - lewat: HP, layar pendek, atau gerak dikurangi; semua baris terbuka dan foto mengikuti baris yang lewat
 import TrukSiluet from './TrukSiluet.astro';
 import Ikon from './Ikon.astro';
 import { getArmada } from '../lib/cms';
@@ -22,10 +24,11 @@ const batang = (v?: string) => {
   if (!a.length) return null;
   return { pasti: (a[0] / terbesar) * 100, sampai: (a[a.length - 1] / terbesar) * 100 };
 };
-const awal = armada.length - 1;
+const awal = 0;
 ---
 
-<div class="katalog" data-katalog>
+<div class="lintasan" data-katalog>
+<div class="katalog">
   <div class="panggung">
     <div class="panggung__foto" data-reveal>
       {
@@ -77,6 +80,7 @@ const awal = armada.length - 1;
           <details
             name="armada"
             open={i === awal}
+            class:list={{ kini: i === awal }}
             data-pilih={t.id}
             data-volume={t.volume ? `${t.volume} m³` : '–'}
             data-kapasitas={t.kapasitas ? `${t.kapasitas} ton` : 'Tanyakan admin'}
@@ -103,36 +107,128 @@ const awal = armada.length - 1;
     }
   </div>
 </div>
+</div>
 
 <script>
-  document.querySelectorAll<HTMLElement>('[data-katalog]').forEach((katalog) => {
-    const baris = [...katalog.querySelectorAll<HTMLDetailsElement>('[data-pilih]')];
-    const unit = [...katalog.querySelectorAll<HTMLElement>('[data-unit]')];
-    const ukuran = {
-      volume: katalog.querySelector<HTMLElement>('[data-ukuran="volume"]')!,
-      kapasitas: katalog.querySelector<HTMLElement>('[data-ukuran="kapasitas"]')!,
+  const tenang = matchMedia('(prefers-reduced-motion: reduce)');
+  const satuKolom = matchMedia('(max-width: 960px)');
+
+  document.querySelectorAll<HTMLElement>('[data-katalog]').forEach((lintasan) => {
+    const katalog = lintasan.querySelector<HTMLElement>('.katalog')!;
+    const panggung = lintasan.querySelector<HTMLElement>('.panggung')!;
+    const baris = [...lintasan.querySelectorAll<HTMLDetailsElement>('[data-pilih]')];
+    const unit = [...lintasan.querySelectorAll<HTMLElement>('[data-unit]')];
+    const volume = lintasan.querySelector<HTMLElement>('[data-ukuran="volume"]')!;
+    const kapasitas = lintasan.querySelector<HTMLElement>('[data-ukuran="kapasitas"]')!;
+    let kini = 0;
+    let atas = 0; // jarak katalog dari tepi atas layar selama tertahan
+    let langkah = 0; // guliran (px) untuk satu jenis
+    let menuju = false; // sedang digulirkan oleh klik; jangan mampir di jenis yang dilewati
+
+    // Tombol WhatsApp mengambang menutupi angka baris terbawah selama katalog diam di layar
+    const waFloat = document.querySelector('[data-wa-float]');
+
+    const tertahan = () => lintasan.dataset.mode === 'tahan';
+
+    const pilih = (i: number) => {
+      const d = baris[i];
+      if (tertahan()) baris.forEach((x) => (x.open = x === d));
+      baris.forEach((x) => x.classList.toggle('kini', x === d));
+      if (i === kini) return;
+      kini = i;
+      unit.forEach((x) => x.classList.toggle('aktif', x.dataset.unit === d.dataset.pilih));
+      volume.textContent = d.dataset.volume!;
+      kapasitas.textContent = d.dataset.kapasitas!;
     };
-    let lapis = 1;
-    const tampil = (d: HTMLDetailsElement) => {
-      const u = unit.find((x) => x.dataset.unit === d.dataset.pilih);
-      if (!u || u.classList.contains('aktif')) return;
-      unit.forEach((x) => x.classList.toggle('aktif', x === u));
-      u.style.zIndex = String(++lapis);
-      ukuran.volume.textContent = d.dataset.volume!;
-      ukuran.kapasitas.textContent = d.dataset.kapasitas!;
+
+    /** Garis baca: baris terakhir yang puncaknya sudah melewati garis ini yang ditampilkan */
+    const garis = () => (satuKolom.matches ? panggung.getBoundingClientRect().bottom + 90 : innerHeight * 0.45);
+
+    const ikuti = () => {
+      if (menuju) return;
+      if (tertahan()) {
+        const maju = atas - lintasan.getBoundingClientRect().top;
+        pilih(Math.min(baris.length - 1, Math.max(0, Math.floor(maju / langkah))));
+        waFloat?.classList.toggle('wa-float--katalog', maju > -60 && maju < langkah * baris.length + 60);
+      } else {
+        const y = garis();
+        pilih(Math.max(0, baris.filter((d) => d.getBoundingClientRect().top <= y).length - 1));
+      }
     };
-    const terbuka = () => baris.find((d) => d.open);
-    baris.forEach((d) => {
-      d.addEventListener('toggle', () => d.open && tampil(d));
-      // Mengintip foto jenis lain saat kursor lewat, kembali ke pilihan saat pergi
-      d.querySelector('summary')!.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && tampil(d));
-      // Satu jenis selalu terbuka supaya foto dan angkanya tidak menggantung
-      d.querySelector('summary')!.addEventListener('click', (e) => d.open && e.preventDefault());
+
+    const siapkan = () => {
+      // Semua dibuka dulu supaya tinggi isi terpanjang bisa diukur
+      baris.forEach((d) => {
+        d.removeAttribute('name');
+        d.open = true;
+      });
+      lintasan.dataset.mode = 'tahan';
+      const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h'));
+      const ruang = innerHeight - nav;
+      const daftar =
+        baris.reduce((n, d) => n + d.querySelector('summary')!.offsetHeight + 1, 0) +
+        Math.max(...baris.map((d) => d.querySelector<HTMLElement>('.isi')!.offsetHeight));
+      const tinggi = Math.max(daftar, panggung.offsetHeight);
+      if (satuKolom.matches || tenang.matches || tinggi + 16 > ruang) {
+        lintasan.dataset.mode = 'lewat';
+        waFloat?.classList.remove('wa-float--katalog');
+        lintasan.removeAttribute('style');
+      } else {
+        langkah = Math.max(180, Math.round(innerHeight * 0.3));
+        atas = Math.round(nav + (ruang - tinggi) / 2);
+        lintasan.style.setProperty('--atas', `${atas}px`);
+        lintasan.style.setProperty('--tinggi', `${tinggi}px`);
+        lintasan.style.height = `${tinggi + langkah * baris.length}px`;
+      }
+      pilih(kini);
+      ikuti();
+    };
+
+    baris.forEach((d, i) =>
+      d.querySelector('summary')!.addEventListener('click', (e) => {
+        e.preventDefault();
+        const y = tertahan()
+          ? lintasan.getBoundingClientRect().top - atas + (i + 0.5) * langkah
+          : d.getBoundingClientRect().top - garis() + 24;
+        menuju = true;
+        pilih(i);
+        let jeda = 0;
+        const selesai = () => {
+          clearTimeout(jeda);
+          removeEventListener('scroll', tunda);
+          menuju = false;
+        };
+        const tunda = () => {
+          clearTimeout(jeda);
+          jeda = window.setTimeout(selesai, 160);
+        };
+        addEventListener('scroll', tunda, { passive: true });
+        tunda();
+        scrollBy({ top: y, behavior: tenang.matches ? 'auto' : 'smooth' });
+      }),
+    );
+
+    let bingkai = 0;
+    addEventListener(
+      'scroll',
+      () => {
+        bingkai ||= requestAnimationFrame(() => {
+          bingkai = 0;
+          ikuti();
+        });
+      },
+      { passive: true },
+    );
+    // Bilah alamat HP mengubah tinggi layar terus-menerus; di satu kolom cukup lebar yang dipantau
+    let lebar = innerWidth;
+    addEventListener('resize', () => {
+      if (satuKolom.matches && innerWidth === lebar) return;
+      lebar = innerWidth;
+      siapkan();
     });
-    katalog.querySelector('.daftar')!.addEventListener('pointerleave', () => {
-      const d = terbuka();
-      if (d) tampil(d);
-    });
+    tenang.addEventListener('change', siapkan);
+    siapkan();
+    document.fonts?.ready.then(siapkan);
   });
 </script>
 
@@ -142,6 +238,26 @@ const awal = armada.length - 1;
     grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
     gap: clamp(1.5rem, 4vw, 4rem);
     align-items: start;
+  }
+  [data-mode='tahan'] .katalog {
+    position: sticky;
+    top: var(--atas);
+    min-height: var(--tinggi);
+  }
+  [data-mode='tahan'] .panggung {
+    position: relative;
+    top: 0;
+  }
+  [data-mode='tahan'] .panggung__foto {
+    width: 100%;
+    max-height: calc(100svh - var(--nav-h) - 5.5rem);
+  }
+  /* Baris merapat di layar pendek supaya keenam jenis terlihat sekaligus */
+  [data-mode='tahan'] summary {
+    padding-block: clamp(0.5rem, 2.2svh - 0.2rem, 1.15rem);
+  }
+  [data-mode='tahan'] .isi {
+    padding-bottom: clamp(0.9rem, 2.6svh, 1.75rem);
   }
   /* Foto menembus tepi kiri layar */
   .panggung {
@@ -163,6 +279,7 @@ const awal = armada.length - 1;
     transition: visibility 0s 1s;
   }
   .unit.aktif {
+    z-index: 1;
     visibility: visible;
     transition-delay: 0s;
   }
@@ -285,11 +402,11 @@ const awal = armada.length - 1;
       transform 0.4s var(--ease);
   }
   summary:hover h3,
-  details[open] h3 {
+  details.kini h3 {
     color: var(--color-primary);
   }
   @media (hover: hover) {
-    details:not([open]) summary:hover h3 {
+    details:not(.kini) summary:hover h3 {
       transform: translateX(0.5rem);
     }
   }
@@ -321,7 +438,7 @@ const awal = armada.length - 1;
   :global(.js) .daftar:not(:global(.is-visible)) .batang i {
     transform: scaleX(0);
   }
-  details[open] .batang i,
+  details.kini .batang i,
   summary:hover .batang i {
     background: var(--color-primary);
   }
@@ -336,14 +453,15 @@ const awal = armada.length - 1;
   }
 
   @media (max-width: 960px) {
+    /* Bukan grid: foto hanya bisa menempel sepanjang daftar kalau satu wadah dengannya */
     .katalog {
-      grid-template-columns: 1fr;
-      gap: 1.25rem;
+      display: block;
     }
     .panggung {
       top: var(--nav-h);
       z-index: 3;
       margin-inline: calc(-1 * var(--gutter));
+      margin-bottom: 1.25rem;
       background: var(--color-bg-subtle);
     }
     .panggung__foto {
@@ -356,11 +474,7 @@ const awal = armada.length - 1;
       margin: 0;
     }
     .ukuran div {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0 0.6rem;
-      align-items: baseline;
-      padding: 0.6rem var(--gutter);
+      padding: 0.5rem var(--gutter) 0.65rem;
     }
     .ukuran div + div {
       padding-left: 0;

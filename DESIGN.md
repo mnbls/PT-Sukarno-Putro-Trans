@@ -34,7 +34,7 @@ Sudut 3–6 px. Foto tanpa sudut membulat, sering menembus tepi layar atau menum
 | --- | --- |
 | Hero beranda | Lapisan: langit → foto → judul → badan truk (`hero-truk-depan`) → angka. Baris judul memendek ke bawah mengikuti atap truk; saat digulir judul lewat di belakang truk. Ponsel dan tablet tegak: teks → truk → tombol → angka. |
 | `Garis` | Peralihan antar-section, prop `dari` dan `ke`. |
-| `ArmadaKatalog` | Foto besar + enam baris `<details name>` dengan batang volume berskala sama. Hover mengintip foto, klik memilih. Label "Contoh unit" dan kredit wajib tetap ada. Jenis tanpa foto jatuh ke `TrukSiluet`. |
+| `ArmadaKatalog` | Foto besar + enam baris `<details name>` dengan batang volume berskala sama. Unit berganti mengikuti guliran: di layar lebar katalog tertahan dan tiap langkah memilih jenis berikutnya, di HP foto menempel dan mengikuti baris yang lewat. Klik baris melompat ke jenis itu. Label "Contoh unit" dan kredit wajib tetap ada. Jenis tanpa foto jatuh ke `TrukSiluet`. |
 | `BuktiPengiriman` | Empat poin memilih lembar contoh berkas. Data disamarkan dan diberi keterangan "bukan pelacakan langsung"; jangan dibuat seperti dashboard sungguhan. |
 | `AlurKerja` | ≥901 px: layar menempel, jalan bergeser mendatar mengikuti gulir. Selain itu garis menurun. |
 | `Kendala` | Tiga langkah tersambung satu garis. |
