@@ -1,0 +1,378 @@
+---
+// Katalog armada: foto besar di kiri, daftar enam jenis di kanan. Tiap baris punya batang volume
+// berskala sama (0–50 m³) supaya ukuran truk bisa dibandingkan sekilas. Baris memakai <details name>
+// jadi tetap bisa dibuka tanpa JS; JS hanya menyelaraskan foto dan angka besar.
+import TrukSiluet from './TrukSiluet.astro';
+import Ikon from './Ikon.astro';
+import { getArmada } from '../lib/cms';
+import { fotoUnit } from '../content/foto';
+
+interface Props {
+  /** tujuan tautan "minta penawaran": '#penawaran' untuk form di halaman yang sama, atau '/kontak/' */
+  form?: string;
+}
+const { form = '/kontak/' } = Astro.props;
+const armada = await getArmada();
+const href = (id: string) => (form.startsWith('#') ? form : `${form}?truk=${id}#penawaran`);
+
+const angka = (v?: string) => (v ? v.split(/[–-]/).map((x) => Number(x.trim().replace(',', '.'))) : []);
+const terbesar = Math.max(...armada.flatMap((t) => angka(t.volume)));
+const batang = (v?: string) => {
+  const a = angka(v);
+  if (!a.length) return null;
+  return { pasti: (a[0] / terbesar) * 100, sampai: (a[a.length - 1] / terbesar) * 100 };
+};
+const awal = armada.length - 1;
+---
+
+<div class="katalog" data-katalog>
+  <div class="panggung">
+    <div class="panggung__foto" data-reveal>
+      {
+        armada.map((t, i) => (
+          <figure class:list={['unit', { aktif: i === awal }]} data-unit={t.id}>
+            {fotoUnit[t.id] ? (
+              <>
+                <img
+                  src={fotoUnit[t.id].src}
+                  srcset={`${fotoUnit[t.id].src.replace('.webp', '-s.webp')} 640w, ${fotoUnit[t.id].src} 1200w`}
+                  sizes="(max-width: 960px) 100vw, 60vw"
+                  alt={fotoUnit[t.id].alt}
+                  width="1200"
+                  height="675"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>
+                  <span>Contoh unit</span>
+                  {fotoUnit[t.id].kredit && (
+                    <a href={fotoUnit[t.id].kredit!.url} target="_blank" rel="noopener">{fotoUnit[t.id].kredit!.teks}</a>
+                  )}
+                </figcaption>
+              </>
+            ) : (
+              <div class="unit__siluet"><TrukSiluet truk={{ ...t, panjang: 8.6 }} /></div>
+            )}
+          </figure>
+        ))
+      }
+    </div>
+    <dl class="ukuran" aria-hidden="true">
+      <div>
+        <dt>Volume</dt>
+        <dd data-ukuran="volume">{armada[awal].volume ? `${armada[awal].volume} m³` : '–'}</dd>
+      </div>
+      <div>
+        <dt>Kapasitas</dt>
+        <dd data-ukuran="kapasitas">{armada[awal].kapasitas ? `${armada[awal].kapasitas} ton` : 'Tanyakan admin'}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="daftar" data-reveal>
+    {
+      armada.map((t, i) => {
+        const b = batang(t.volume);
+        return (
+          <details
+            name="armada"
+            open={i === awal}
+            data-pilih={t.id}
+            data-volume={t.volume ? `${t.volume} m³` : '–'}
+            data-kapasitas={t.kapasitas ? `${t.kapasitas} ton` : 'Tanyakan admin'}
+          >
+            <summary>
+              <h3>{t.nama}</h3>
+              <span class="spek">
+                {[t.volume && `${t.volume} m³`, t.kapasitas && `${t.kapasitas} ton`].filter(Boolean).join(' · ') || 'Spesifikasi menyusul'}
+              </span>
+              <span class="batang" aria-hidden="true">
+                {b && <i class="batang__sampai" style={`--n:${b.sampai}%`} />}
+                {b && <i class="batang__pasti" style={`--n:${b.pasti}%`} />}
+              </span>
+            </summary>
+            <div class="isi">
+              <p>{t.cocokUntuk}</p>
+              <a class="btn btn-primary" href={href(t.id)} data-truk={t.id}>
+                Minta penawaran <span class="sr-only">{t.nama}</span> <Ikon nama="panah" />
+              </a>
+            </div>
+          </details>
+        );
+      })
+    }
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-katalog]').forEach((katalog) => {
+    const baris = [...katalog.querySelectorAll<HTMLDetailsElement>('[data-pilih]')];
+    const unit = [...katalog.querySelectorAll<HTMLElement>('[data-unit]')];
+    const ukuran = {
+      volume: katalog.querySelector<HTMLElement>('[data-ukuran="volume"]')!,
+      kapasitas: katalog.querySelector<HTMLElement>('[data-ukuran="kapasitas"]')!,
+    };
+    let lapis = 1;
+    const tampil = (d: HTMLDetailsElement) => {
+      const u = unit.find((x) => x.dataset.unit === d.dataset.pilih);
+      if (!u || u.classList.contains('aktif')) return;
+      unit.forEach((x) => x.classList.toggle('aktif', x === u));
+      u.style.zIndex = String(++lapis);
+      ukuran.volume.textContent = d.dataset.volume!;
+      ukuran.kapasitas.textContent = d.dataset.kapasitas!;
+    };
+    const terbuka = () => baris.find((d) => d.open);
+    baris.forEach((d) => {
+      d.addEventListener('toggle', () => d.open && tampil(d));
+      // Mengintip foto jenis lain saat kursor lewat, kembali ke pilihan saat pergi
+      d.querySelector('summary')!.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && tampil(d));
+      // Satu jenis selalu terbuka supaya foto dan angkanya tidak menggantung
+      d.querySelector('summary')!.addEventListener('click', (e) => d.open && e.preventDefault());
+    });
+    katalog.querySelector('.daftar')!.addEventListener('pointerleave', () => {
+      const d = terbuka();
+      if (d) tampil(d);
+    });
+  });
+</script>
+
+<style>
+  .katalog {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: start;
+  }
+  /* Foto menembus tepi kiri layar */
+  .panggung {
+    position: sticky;
+    top: calc(var(--nav-h) + 1.5rem);
+    margin-left: calc(-1 * max(var(--gutter), (100vw - var(--container)) / 2));
+  }
+  .panggung__foto {
+    position: relative;
+    aspect-ratio: 16 / 10.5;
+    overflow: hidden;
+    background: var(--color-surface-dark);
+  }
+  .unit {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    visibility: hidden;
+    transition: visibility 0s 1s;
+  }
+  .unit.aktif {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .unit img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Foto contoh datang dari banyak sumber; diredam supaya senada */
+    filter: saturate(0.72) contrast(1.06);
+  }
+  .unit__siluet {
+    display: grid;
+    align-items: end;
+    height: 100%;
+    padding: 12%;
+    background: var(--color-bg-muted);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .unit.aktif {
+      animation: buka 0.8s var(--ease);
+    }
+    .unit.aktif img {
+      animation: maju 1.1s var(--ease);
+    }
+  }
+  @keyframes buka {
+    from {
+      clip-path: polygon(0 0, 0 0, 0 25%, 0 25%, 0 50%, 0 50%, 0 75%, 0 75%, 0 100%, 0 100%);
+    }
+    45% {
+      clip-path: polygon(0 0, 92% 0, 92% 25%, 64% 25%, 64% 50%, 84% 50%, 84% 75%, 52% 75%, 52% 100%, 0 100%);
+    }
+    to {
+      clip-path: polygon(0 0, 100% 0, 100% 25%, 100% 25%, 100% 50%, 100% 50%, 100% 75%, 100% 75%, 100% 100%, 0 100%);
+    }
+  }
+  @keyframes maju {
+    from {
+      transform: scale(1.08) translateX(-2%);
+    }
+  }
+  figcaption {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    left: max(var(--gutter), (100vw - var(--container)) / 2);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.35rem 1rem;
+    color: #fff;
+    font-size: 0.75rem;
+  }
+  figcaption > * {
+    padding: 0.25rem 0.55rem;
+    border-radius: var(--radius-sm);
+    background: rgb(14 16 18 / 0.78);
+  }
+  .ukuran {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: min(76%, 34rem);
+    margin: -3.25rem 0 0 auto;
+    background: var(--color-surface-dark);
+    color: #fff;
+  }
+  .ukuran div {
+    padding: 1.1rem 1.5rem 1.25rem;
+  }
+  .ukuran dt {
+    color: var(--color-text-inverse-muted);
+    font-size: 0.875rem;
+  }
+  .ukuran dd {
+    margin: 0;
+    font-stretch: var(--lebar);
+    font-weight: 800;
+    font-size: clamp(1.15rem, 2.1vw, 2rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  details {
+    border-bottom: 1px solid var(--color-border-medium);
+  }
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 0.5s var(--ease),
+      content-visibility 0.5s allow-discrete;
+  }
+  details[open]::details-content {
+    height: auto;
+  }
+  .daftar {
+    interpolate-size: allow-keywords;
+  }
+  summary {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.6rem 1rem;
+    align-items: baseline;
+    padding: 1.1rem 0 1.15rem;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  h3 {
+    font-stretch: var(--lebar);
+    font-weight: 750;
+    font-size: clamp(1.15rem, 1.5vw, 1.45rem);
+    transition:
+      color 0.3s var(--ease),
+      transform 0.4s var(--ease);
+  }
+  summary:hover h3,
+  details[open] h3 {
+    color: var(--color-primary);
+  }
+  @media (hover: hover) {
+    details:not([open]) summary:hover h3 {
+      transform: translateX(0.5rem);
+    }
+  }
+  .spek {
+    color: var(--color-text-primary);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .batang {
+    position: relative;
+    grid-column: 1 / -1;
+    height: 6px;
+    background: linear-gradient(90deg, var(--color-border-medium) 1px, transparent 1px) 0 0 / 10% 100%;
+  }
+  .batang i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--n);
+    background: var(--color-text-primary);
+    transform-origin: 0 50%;
+    transition:
+      background-color 0.3s var(--ease),
+      transform 1.1s var(--ease) 0.25s;
+  }
+  .batang .batang__sampai {
+    opacity: 0.32;
+  }
+  :global(.js) .daftar:not(:global(.is-visible)) .batang i {
+    transform: scaleX(0);
+  }
+  details[open] .batang i,
+  summary:hover .batang i {
+    background: var(--color-primary);
+  }
+  .isi {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+    padding: 0.15rem 0 1.75rem;
+  }
+  .isi p {
+    max-width: 44ch;
+  }
+
+  @media (max-width: 960px) {
+    .katalog {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+    .panggung {
+      top: var(--nav-h);
+      z-index: 3;
+      margin-inline: calc(-1 * var(--gutter));
+      background: var(--color-bg-subtle);
+    }
+    .panggung__foto {
+      aspect-ratio: 16 / 9;
+      max-height: 38svh;
+      width: 100%;
+    }
+    .ukuran {
+      width: 100%;
+      margin: 0;
+    }
+    .ukuran div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 0.6rem;
+      align-items: baseline;
+      padding: 0.6rem var(--gutter);
+    }
+    .ukuran div + div {
+      padding-left: 0;
+    }
+    .ukuran dt {
+      font-size: 0.8125rem;
+    }
+    figcaption {
+      top: 0.6rem;
+      right: 0.6rem;
+      left: var(--gutter);
+      font-size: 0.6875rem;
+    }
+  }
+</style>

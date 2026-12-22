@@ -1,0 +1,58 @@
+---
+// Tiga langkah saat ada kendala, tersambung satu garis: truk pengganti → berita acara → ganti rugi.
+const langkah = [
+  { judul: 'Truk pengganti', isi: 'Kalau truk mogok dan barang mendesak, kami kirim truk susulan atau minta bantuan rekanan ekspedisi terdekat.' },
+  { judul: 'Berita acara dua pihak', isi: 'Setiap kejadian di jalan dicatat dalam berita acara yang ditandatangani SPT dan klien.' },
+  { judul: 'Ganti rugi yang jelas', isi: 'Setelah berita acara disepakati, ganti rugi dibayarkan sesuai isinya.' },
+];
+---
+
+<ol class="langkah" role="list">
+  {langkah.map((l) => (
+    <li data-reveal>
+      <h3>{l.judul}</h3>
+      <p>{l.isi}</p>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .langkah {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    position: relative;
+    padding: 0 0 clamp(1.75rem, 3.5vw, 2.75rem) clamp(2.5rem, 5vw, 4rem);
+  }
+  li::before {
+    content: '';
+    position: absolute;
+    top: 0.35rem;
+    left: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 5px solid var(--color-primary);
+    border-radius: 50%;
+  }
+  li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 1.95rem;
+    bottom: 0;
+    left: calc(0.625rem - 1.5px);
+    width: 3px;
+    background: repeating-linear-gradient(180deg, var(--color-primary) 0 12px, transparent 12px 20px);
+  }
+  h3 {
+    margin-bottom: 0.4rem;
+    color: var(--judul, var(--color-text-primary));
+    font-stretch: var(--lebar);
+    font-size: clamp(1.2rem, 1.8vw, 1.6rem);
+    letter-spacing: -0.02em;
+  }
+  p {
+    max-width: 50ch;
+  }
+</style>

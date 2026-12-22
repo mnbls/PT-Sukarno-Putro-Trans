@@ -1,0 +1,122 @@
+---
+// Rel di tepi kiri: tiap perhentian = satu bagian halaman (label dari atribut data-rel).
+// Hanya di layar yang margin kirinya cukup lebar; di layar lain garis baca navbar menggantikannya.
+---
+
+<nav class="rel" aria-label="Bagian halaman" data-rel-rute hidden><ol role="list"></ol></nav>
+
+<script>
+  const rel = document.querySelector<HTMLElement>('[data-rel-rute]');
+  const bagian = [...document.querySelectorAll<HTMLElement>('main [data-rel]')];
+  if (rel && bagian.length > 1) {
+    const ol = rel.querySelector('ol')!;
+    const tautan = new Map<HTMLElement, HTMLAnchorElement>();
+    bagian.forEach((s, i) => {
+      s.id ||= `bagian-${i + 1}`;
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = `#${s.id}`;
+      const label = document.createElement('span');
+      label.textContent = s.dataset.rel!;
+      a.append(label);
+      li.append(a);
+      ol.append(li);
+      tautan.set(s, a);
+    });
+    rel.hidden = false;
+    const io = new IntersectionObserver(
+      (entri) =>
+        entri.forEach((e) => {
+          if (!e.isIntersecting) return;
+          tautan.forEach((a, s) => (s === e.target ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+          rel.classList.toggle('rel--terang', (e.target as HTMLElement).dataset.nada === 'gelap');
+          // Alur kerja bergeser mendatar sampai tepi kiri, jadi rel minggir dulu
+          rel.classList.toggle('rel--tampil', !e.target.classList.contains('alur'));
+        }),
+      { rootMargin: '-50% 0px -49% 0px' },
+    );
+    bagian.forEach((s) => io.observe(s));
+  }
+</script>
+
+<style is:global>
+  .rel {
+    display: none;
+  }
+  @media (min-width: 1440px) and (min-height: 600px) {
+    .rel:not([hidden]) {
+      position: fixed;
+      top: 50%;
+      left: 1.25rem;
+      z-index: 30;
+      display: block;
+      color: var(--color-text-primary);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-50%);
+      transition:
+        opacity 0.4s,
+        color 0.4s;
+    }
+    .rel.rel--tampil {
+      opacity: 1;
+      visibility: visible;
+    }
+    .rel.rel--terang:not([hidden]) {
+      --alas: rgb(22 24 27 / 0.72);
+      color: #fff;
+    }
+    .rel ol {
+      display: grid;
+      width: 46px;
+      margin: 0;
+      padding: 0.4rem 8px;
+      border-radius: var(--radius-md);
+      background: var(--alas, rgb(255 255 255 / 0.78));
+      list-style: none;
+      transition: background-color 0.4s;
+    }
+    .rel a {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-height: 1.75rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .rel a::before {
+      content: '';
+      flex: none;
+      width: 14px;
+      height: 3px;
+      background: currentColor;
+      opacity: 0.5;
+      transition:
+        width 0.4s var(--ease),
+        opacity 0.3s;
+    }
+    .rel a[aria-current]::before {
+      width: 30px;
+      opacity: 1;
+    }
+    .rel span {
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--radius-sm);
+      background: var(--color-surface-dark-alt);
+      color: #fff;
+      opacity: 0;
+      transform: translateX(-6px);
+      pointer-events: none;
+      transition:
+        opacity 0.25s,
+        transform 0.35s var(--ease);
+    }
+    .rel a:hover span,
+    .rel a:focus-visible span {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

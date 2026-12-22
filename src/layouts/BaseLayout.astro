@@ -5,13 +5,16 @@ import WaMengambang from '../components/WaMengambang.astro';
 import { getKontak } from '../lib/cms';
 import { nomorWa } from '../lib/whatsapp';
 import '../styles/global.css';
+import hurufUtama from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 
 interface Props {
   title: string;
   description: string;
+  /** hero halaman berlatar terang: navbar memakai logo berwarna dan teks gelap sejak awal */
+  heroTerang?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, heroTerang = false } = Astro.props;
 const kontak = await getKontak();
 const site = (Astro.site?.href ?? 'https://sukarnoputrotrans.my.id/').replace(/\/$/, '');
 const canonical = new URL(Astro.url.pathname, site).href;
@@ -46,9 +49,10 @@ const jsonLd = JSON.stringify(schema).replace(/</g, '\\u003c');
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#c4161c" />
+    <meta name="theme-color" content="#16181b" />
     <title>{judul}</title>
     <meta name="description" content={description} />
+    <link rel="preload" href={hurufUtama} as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" />
@@ -71,7 +75,7 @@ const jsonLd = JSON.stringify(schema).replace(/</g, '\\u003c');
   </head>
   <body>
     <a class="skip" href="#isi">Langsung ke isi</a>
-    <Navbar />
+    <Navbar terang={heroTerang} />
     <main id="isi">
       <slot />
     </main>
@@ -88,7 +92,32 @@ const jsonLd = JSON.stringify(schema).replace(/</g, '\\u003c');
           }),
         { rootMargin: '0px 0px -8% 0px' },
       );
-      document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+      document.querySelectorAll('[data-reveal], [data-bilah]').forEach((el) => io.observe(el));
+
+      // Angka berjalan: hanya bagian angkanya, sekali saja, teks akhirnya sudah ada di HTML
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const hitung = new IntersectionObserver((entri) =>
+          entri.forEach((e) => {
+            if (!e.isIntersecting) return;
+            hitung.unobserve(e.target);
+            const el = e.target as HTMLElement;
+            const akhir = el.textContent ?? '';
+            const cocok = akhir.match(/[\d.]+/);
+            if (!cocok) return;
+            const target = Number(cocok[0].replace(/\./g, ''));
+            const mulai = performance.now();
+            const titik = cocok[0].includes('.');
+            const langkah = (t: number) => {
+              const p = Math.min((t - mulai) / 1400, 1);
+              const n = Math.round(target * (1 - Math.pow(1 - p, 4)));
+              el.textContent = p === 1 ? akhir : akhir.replace(cocok[0], titik ? n.toLocaleString('id-ID') : String(n));
+              if (p < 1) requestAnimationFrame(langkah);
+            };
+            requestAnimationFrame(langkah);
+          }),
+        );
+        document.querySelectorAll('[data-hitung]').forEach((el) => hitung.observe(el));
+      }
     </script>
   </body>
 </html>

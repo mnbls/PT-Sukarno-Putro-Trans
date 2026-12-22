@@ -1,79 +1,58 @@
 # DESIGN.md: PT Sukarno Putro Trans
 
-Sistem desain website company profile SPT. Gaya mengikuti situs referensi Suka Cita Berwisata (permintaan pemilik, 14 Des 2026), dengan basis warna merah-putih. Semua token ada di `src/styles/global.css`.
+Sistem desain website company profile SPT, versi 2 (22 Des 2026). Menggantikan gaya kartu membulat yang mengikuti situs Suka Cita. Semua token ada di `src/styles/global.css`.
 
 ## Arah
 
-Company profile yang bersih dan bisa dipercaya untuk staf logistik/purchasing pabrik. Polanya:
-- hero berfoto penuh dengan overlay gelap;
-- section terang yang bergantian dengan section merah gelap;
-- kartu membulat dan tombol pill;
-- ajakan WhatsApp di setiap titik keputusan.
+Industrial, kokoh, dan mapan. Pembacanya staf logistik/purchasing pabrik. Pesan utamanya **kepastian dan transparansi**: setiap janji disertai mekanismenya (data sopir, foto muat, link GPS, berita acara).
 
-Pesan utamanya **kepastian dan transparansi**: setiap janji disertai mekanismenya (data sopir, foto muat, link GPS, berita acara).
+Gagasan visualnya satu: **garis mendatar yang menebal dan menipis pada bola dunia logo SPT**. Garis itu dipakai untuk pergantian section (`Garis`, tepi atas `CtaAkhir`), sapuan tombol, garis bawah menu, bukaan foto dalam bilah, dan penanda poin aktif.
 
 ## Warna
 
 | Token | Nilai | Peran |
 | --- | --- | --- |
-| `--color-primary` | `#c4161c` | Tombol utama, eyebrow, ikon, tautan |
-| `--color-primary-hover` / `-active` | `#a51217` / `#8a0f13` | Hover, teks galat |
-| `--color-primary-light` | `#fdecec` | Latar ikon, fokus input |
-| `--color-accent` | `#ffb8b2` | Sorotan di atas foto/permukaan gelap (baris terakhir judul hero, spesifikasi kartu armada) |
-| `--color-whatsapp` | `#3b7257` | Semua tombol WhatsApp: hijau sage yang kalem (permintaan pemilik), teks putih tetap lolos AA |
-| `--color-surface-dark` | `#2a0d0f` | Section armada/jaminan, footer, bagian bawah CTA akhir |
-| `--color-bg-subtle` | `#faf7f7` | Section selang-seling, isian form |
-| `--color-text-primary` / `-secondary` / `-muted` | `#231415` / `#5a4546` / `#77605f` | Judul, isi, keterangan |
+| `--color-primary` | `#c4161c` | Aksi utama, aksen, dan satu bidang luas: alur kerja |
+| `--color-surface-dark` | `#16181b` | Aspal: hero halaman dalam, jangkauan + bukti, footer |
+| `--color-bg-subtle` | `#eceef0` | Beton: armada, penawaran |
+| `--color-langit` | `#c6ccd2` | Langit mendung hero beranda |
+| `--color-whatsapp` | `#3b7257` | Semua tombol WhatsApp dan pratinjau pesan: hijau kalem (permintaan pemilik) |
 
-Aturan: merah dipakai untuk aksi dan aksen, tidak untuk latar luas. Latar gelap memakai merah tua `#2a0d0f`, bukan hitam.
+Merah sebagai latar luas hanya untuk alur kerja. Jangan ditambah di section lain.
 
 ## Tipografi
 
-- Satu keluarga huruf: **Plus Jakarta Sans** (variabel, self-host lewat `@fontsource-variable`).
-- Judul 700, hero 800 kapital. Isi 400 dengan line-height 1.65.
-- Skala fluid:
-  - `--text-hero` 38–68 px
-  - `--text-h1` 34–52 px
-  - `--text-h2` 28–40 px
-  - `--text-h3` 19–22 px
-  - `--text-lead` 17–19 px
-- Eyebrow (`.eyebrow`): 13 px, 700, kapital, tracking 0.14em, merah (di section gelap memakai `--color-accent`).
+Satu keluarga huruf: **Archivo** variabel (self-host, sumbu lebar dan tebal). Judul memakai `font-stretch: var(--lebar)` dan bobot 750–800; isi memakai lebar normal. Huruf kapital hanya di judul hero beranda. Tidak ada label kecil di atas judul: nama bagian pindah ke rel kiri (`RelRute`, dari atribut `data-rel`) dan remah roti.
 
-## Ruang, bentuk, bayangan
+## Bentuk
 
-- Kontainer 1240 px, gutter 16–40 px, jarak section 72–112 px (`--space-section`).
-- Radius: 8 untuk badge, 12 untuk input dan ikon, 20 untuk kartu dan foto, pill untuk tombol.
-- Bayangan bernada merah tua (`--shadow-sm` sampai `--shadow-xl`), dipakai tipis. Kartu di section gelap memakai garis `rgb(255 255 255 / .14)` tanpa bayangan.
+Sudut 3–6 px. Foto tanpa sudut membulat, sering menembus tepi layar atau menumpang ke section berikutnya. Bayangan hanya untuk benda yang memang mengambang (form, lembar berkas, kartu kantor).
 
 ## Komponen
 
 | Komponen | Isi |
 | --- | --- |
-| `Navbar` | Transparan di atas hero, putih saat di-scroll >24 px. Menu tengah, tombol "Minta Penawaran" kanan. Di ≤900 px menjadi menu layar penuh (Esc menutup). |
-| `HeroHalaman` | Hero foto untuk halaman dalam: eyebrow, h1, pengantar, slot untuk tombol. |
-| `ArmadaGrid` | Kartu armada di section gelap. Tiap jenis memakai foto contoh 16:9 dari `fotoUnit` (`content/foto.ts`) dengan label "Contoh unit" dan kredit bila lisensi memintanya; jenis tanpa foto jatuh ke siluet `TrukSiluet`. Tautan mengisi jenis truk di form (`data-truk` atau `?truk=id`). Di ≤600 px menjadi baris geser dengan scroll-snap. |
-| `BuktiPengiriman` | Empat poin transparansi dengan ikon dalam kotak merah muda. |
-| `AlurKerja` | Garis waktu enam tahap dengan ikon di titik bulat dan garis putus-putus merah. Mendatar 6 kolom di atas 1000 px, menurun di sisi kiri di bawahnya. Titik pertama dan terakhir terisi merah. |
-| `PetaJangkauan` | Peta Jawa–Bali (Natural Earth, domain publik) di section gelap: daratan merah bergradasi, busur putus-putus dari kantor SPT ke kota besar, label kantor putih berdenyut. Di ≤600 px nama kota disembunyikan, tinggal titik. |
-| `Faq` | Dua kolom: kepala lengket di kiri dengan tombol WhatsApp, akordeon `<details>` di kanan; ikon plus berputar jadi silang. Ikut menulis JSON-LD FAQPage. Jawaban hanya dari data wawancara. |
-| `FormPenawaran` | Kartu putih; field wajib "dari" dan "tujuan" dengan galat inline. Submit membuka wa.me dengan pesan tersusun. Prop `judul` = `h2`/`h3` mengikuti struktur halaman. |
-| `KantorPeta` | Alamat, telepon, jam, tombol Google Maps, dan iframe peta. |
-| `CtaAkhir` | Kartu foto + teks yang menjembatani section terang dan footer gelap. |
-| `Footer` | Merah tua: identitas, navigasi, kontak. |
-| `WaMengambang` | Tombol WhatsApp bulat di kanan bawah; label muncul saat hover. |
-
-Tombol: `.btn-primary` (merah), `.btn-wa` (hijau), `.btn-outline` (garis merah), `.btn-ghost-light` (kaca di atas foto/gelap).
+| Hero beranda | Lapisan: langit → foto → judul → badan truk (`hero-truk-depan`) → angka. Baris judul memendek ke bawah mengikuti atap truk; saat digulir judul lewat di belakang truk. Ponsel dan tablet tegak: teks → truk → tombol → angka. |
+| `Garis` | Peralihan antar-section, prop `dari` dan `ke`. |
+| `ArmadaKatalog` | Foto besar + enam baris `<details name>` dengan batang volume berskala sama. Hover mengintip foto, klik memilih. Label "Contoh unit" dan kredit wajib tetap ada. Jenis tanpa foto jatuh ke `TrukSiluet`. |
+| `BuktiPengiriman` | Empat poin memilih lembar contoh berkas. Data disamarkan dan diberi keterangan "bukan pelacakan langsung"; jangan dibuat seperti dashboard sungguhan. |
+| `AlurKerja` | ≥901 px: layar menempel, jalan bergeser mendatar mengikuti gulir. Selain itu garis menurun. |
+| `Kendala` | Tiga langkah tersambung satu garis. |
+| `FormPenawaran` | Pratinjau di samping memakai `pesanPenawaran()` yang sama dengan pesan yang dikirim. |
+| `KantorPeta` | Peta lebar dengan kartu alamat menumpang. |
+| `CtaAkhir` | Foto selebar layar; prop `dari` = warna section di atasnya. |
+| `WaMengambang` | Minggir selama tombol WhatsApp lain terlihat. |
 
 ## Gerak
 
-Hanya muncul halus (`[data-reveal]`: opacity + 20 px, 0.7 s, ease-out) dan hover ringan pada kartu dan tombol. Semua mati di `prefers-reduced-motion`. Tanpa JS, konten tetap tampil.
+CSS scroll-driven animation (`animation-timeline`) selalu di dalam `@supports` dan `prefers-reduced-motion: no-preference`; tanpa itu isi tetap lengkap dan diam. JS hanya untuk memilih armada/berkas, hitung angka, dan rel. Tanpa JS semua isi tetap terbaca.
 
 ## Foto
 
-`src/content/foto.ts` berisi foto Pexels (truk Indonesia, disimpan di `public/foto/`) sebagai **pengganti sementara**. Ganti dengan foto armada SPT asli (tanpa orang, tanpa nopol yang terbaca) begitu tersedia. Jangan pakai foto papan jadwal atau foto berisi wajah mahasiswa dari laporan wawancara.
+Semua foto di `src/content/foto.ts` adalah foto stok **sementara**. Ganti dengan foto SPT asli. Jangan pakai foto papan jadwal atau foto berisi wajah mahasiswa dari laporan wawancara.
 
 ## Yang tidak boleh
 
 - Testimoni, logo klien, harga, atau angka yang tidak berasal dari perusahaan.
-- Warna merah untuk latar luas, atau hitam murni untuk permukaan gelap.
-- Font kedua.
+- Siluet atau ilustrasi truk sebagai pengganti foto armada (permintaan pemilik).
+- Kartu ikon seragam, label kapital kecil di atas judul, font kedua.

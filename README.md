@@ -17,13 +17,13 @@ Company profile jasa sewa truk charter (truk + sopir + BBM) untuk pabrik di Jawa
 
 ```text
 src/
-├── components/   # Navbar, Footer, HeroHalaman, ArmadaGrid, AlurKerja, FormPenawaran, KantorPeta, CtaAkhir, ...
+├── components/   # Navbar, Footer, HeroHalaman, ArmadaKatalog, AlurKerja, FormPenawaran, KantorPeta, CtaAkhir, ...
 ├── content/      # Konten bawaan (kontak, armada) dari wawancara dan Google Maps; foto.ts = foto sementara
 ├── layouts/      # BaseLayout: SEO, schema.org, navbar, footer, tombol WA
 ├── lib/          # cms.ts (ambil data Sanity), whatsapp.ts (semua tautan WA)
 ├── pages/        # /, /armada, /layanan, /profil, /kontak, 404
 ├── sanity/       # Skema Studio: siteSettings (kontak), truk (armada)
-└── styles/       # global.css: token warna merah-putih, Plus Jakarta Sans, tombol pill (lihat DESIGN.md)
+└── styles/       # global.css: token warna, huruf Archivo, tombol (lihat DESIGN.md)
 ```
 
 ## Sanity CMS
@@ -38,7 +38,10 @@ Isian Studio menimpa konten bawaan. Field yang dikosongkan tetap memakai nilai b
 
 ## Yang masih perlu dari perusahaan
 
-- Foto armada SPT sendiri (sekarang foto contoh), tanpa orang dan tanpa nopol terbaca.
+- Foto armada SPT sendiri. **Semua foto di situs masih foto stok** (daftar dan ukurannya di `src/content/foto.ts`), jadi semuanya perlu diganti:
+  - prioritas 1: enam foto jenis truk (1200×675, tampak samping depan) dan foto hero. Hero memakai dua berkas: foto utuh dan `hero-truk-depan` (badan truk tanpa latar) yang harus sama ukuran dan posisinya;
+  - prioritas 2: foto muat, bongkar, kantor, dan truk di jalan;
+  - tanpa wajah orang dan tanpa nopol terbaca.
 - Jam kantor lengkap dan jumlah unit per jenis truk.
 - Kapasitas ton untuk CDD Long dan Fuso Standar (sekarang tampil "tanya").
 - Domain `sukarnoputrotrans.my.id` (IDwebhost, nameserver Vercel) jatuh tempo 16 Desember 2027; perpanjang Rp22.000 per tahun.

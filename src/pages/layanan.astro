@@ -4,15 +4,13 @@ import HeroHalaman from '../components/HeroHalaman.astro';
 import Ikon from '../components/Ikon.astro';
 import BuktiPengiriman from '../components/BuktiPengiriman.astro';
 import AlurKerja from '../components/AlurKerja.astro';
+import Kendala from '../components/Kendala.astro';
+import Garis from '../components/Garis.astro';
+import RelRute from '../components/RelRute.astro';
 import CtaAkhir from '../components/CtaAkhir.astro';
 import { foto } from '../content/foto';
 
 const termasuk = ['Satu truk utuh khusus untuk muatan Anda', 'Sopir berpengalaman, dengan sopir cadangan', 'BBM sudah termasuk', 'Rute ke seluruh Jawa dan Bali'];
-const jaminan = [
-  { ikon: 'truk', judul: 'Truk pengganti', isi: 'Kalau truk mogok dan barang mendesak, kami kirim truk susulan atau minta bantuan rekanan ekspedisi terdekat.' },
-  { ikon: 'perisai', judul: 'Berita acara dua pihak', isi: 'Setiap kejadian di jalan dicatat dalam berita acara yang ditandatangani SPT dan klien.' },
-  { ikon: 'timbang', judul: 'Ganti rugi yang jelas', isi: 'Setelah berita acara disepakati, ganti rugi dibayarkan sesuai isinya.' },
-] as const;
 ---
 
 <BaseLayout
@@ -26,149 +24,145 @@ const jaminan = [
     foto={foto.layanan}
   />
 
-  <section class="section" aria-labelledby="charter-judul">
-    <div class="container charter">
-      <div class="charter__teks" data-reveal>
-        <p class="eyebrow">Charter penuh</p>
+  <Garis dari="var(--color-surface-dark)" ke="var(--color-bg-canvas)" />
+  <section class="charter" id="charter" aria-labelledby="charter-judul" data-nada="terang" data-rel="Charter penuh">
+    <div class="container">
+      <div class="section-head" data-reveal>
         <h2 id="charter-judul">Truknya untuk Anda saja, dari muat sampai bongkar.</h2>
         <p>Karena truk tidak dibagi dengan klien lain, barang Anda tidak ikut transit dan jadwal berangkat mengikuti kebutuhan pabrik. Harga dihitung dari kubikasi, tonase, rute, dan kebutuhan tol.</p>
       </div>
-      <ul class="termasuk" role="list" data-reveal>
-        {termasuk.map((t) => (
-          <li><span class="cek" aria-hidden="true"><Ikon nama="cek" /></span>{t}</li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <section class="section section--subtle" aria-labelledby="bukti-judul">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Transparansi</p>
-        <h2 id="bukti-judul">Yang Anda terima di setiap pengiriman.</h2>
+      <div class="charter__grid">
+        <ul class="termasuk" role="list">
+          {termasuk.map((t) => (
+            <li data-reveal><Ikon nama="cek" />{t}</li>
+          ))}
+        </ul>
+        <figure class="charter__foto" data-bilah>
+          <img src={foto.armada.src} srcset={foto.armada.srcset} sizes="(max-width: 860px) 100vw, 60vw" alt={foto.armada.alt} width={foto.armada.w} height={foto.armada.h} loading="lazy" decoding="async" />
+        </figure>
       </div>
-      <BuktiPengiriman />
     </div>
   </section>
 
-  <section class="section section--dark" aria-labelledby="jaminan-judul">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Kalau ada kendala</p>
-        <h2 id="jaminan-judul">Masalah di jalan dibereskan, bukan disembunyikan.</h2>
-        <p>Armada diservis tiap ±13.000 km supaya kendala jarang terjadi. Kalau tetap terjadi, ini yang kami lakukan.</p>
+  <div class="aspal">
+    <section class="terima" id="transparansi" aria-labelledby="bukti-judul" data-nada="gelap" data-rel="Transparansi">
+      <div class="container">
+        <h2 id="bukti-judul" data-reveal>Yang Anda terima di setiap pengiriman.</h2>
+        <BuktiPengiriman />
       </div>
-      <ul class="jaminan" role="list">
-        {jaminan.map((j) => (
-          <li data-reveal>
-            <span class="jaminan__ikon"><Ikon nama={j.ikon} /></span>
-            <h3>{j.judul}</h3>
-            <p>{j.isi}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
+    </section>
 
-  <section class="section" aria-labelledby="alur-judul">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Alur kerja</p>
-        <h2 id="alur-judul">Order, muat, jalan, bongkar, tagihan, bayar.</h2>
+    <section class="jaminan" id="kendala" aria-labelledby="jaminan-judul" data-nada="gelap" data-rel="Kalau ada kendala">
+      <div class="container jaminan__grid">
+        <div class="jaminan__kepala" data-reveal>
+          <h2 id="jaminan-judul">Masalah di jalan dibereskan, bukan disembunyikan.</h2>
+          <p>Armada diservis tiap ±13.000 km supaya kendala jarang terjadi. Kalau tetap terjadi, ini yang kami lakukan.</p>
+        </div>
+        <Kendala />
       </div>
-      <AlurKerja />
-    </div>
-  </section>
+    </section>
+  </div>
+  <Garis dari="var(--color-surface-dark)" ke="var(--color-primary)" />
 
-  <CtaAkhir />
+  <AlurKerja id="alur-judul" judul="Order, muat, jalan, bongkar, tagihan, bayar." />
+
+  <CtaAkhir dari="var(--color-primary)" />
+  <RelRute />
 </BaseLayout>
 
 <style>
   .charter {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: clamp(2rem, 6vw, 5rem);
-    align-items: center;
+    position: relative;
+    z-index: 2;
+    padding-top: clamp(2.5rem, 6vw, 5rem);
   }
-  .charter__teks {
+  .charter__grid {
     display: grid;
-    gap: 1.1rem;
-  }
-  .charter__teks h2 {
-    font-size: var(--text-h2);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: clamp(2rem, 5vw, 5rem);
   }
   .termasuk {
     display: grid;
-    gap: 0.75rem;
-    margin: 0;
-    padding: 1.5rem;
-    border: 1px solid var(--color-border-medium);
-    border-radius: var(--radius-lg);
-    background: var(--color-bg-subtle);
-    list-style: none;
-  }
-  .termasuk li {
-    display: flex;
-    gap: 0.85rem;
-    align-items: center;
-    padding: 0.85rem 1rem;
-    border-radius: var(--radius-md);
-    background: #fff;
-    color: var(--color-text-primary);
-    font-weight: 600;
-  }
-  .cek {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 50%;
-    background: var(--color-primary);
-    color: #fff;
-  }
-  .cek :global(svg) {
-    width: 1rem;
-    height: 1rem;
-  }
-  .jaminan {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(1rem, 2.5vw, 1.5rem);
+    align-content: start;
+    gap: clamp(1.1rem, 2.2vw, 1.75rem);
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .jaminan li {
+  .termasuk li {
     display: grid;
-    gap: 0.75rem;
-    align-content: start;
-    padding: 1.75rem 1.5rem;
-    border: 1px solid var(--color-border-inverse);
-    border-radius: var(--radius-lg);
-    background: rgb(255 255 255 / 0.05);
+    grid-template-columns: 1.75rem 1fr;
+    gap: 0.9rem;
+    align-items: start;
+    color: var(--color-text-primary);
+    font-weight: 700;
+    font-size: clamp(1.125rem, 1.6vw, 1.4rem);
+    line-height: 1.3;
   }
-  .jaminan__ikon {
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    margin-bottom: 0.25rem;
-    border-radius: var(--radius-md);
-    background: var(--color-primary);
+  .termasuk :global(svg) {
+    width: 1.6rem;
+    height: 1.6rem;
+    color: var(--color-primary);
+    stroke-width: 3;
+  }
+  .charter__foto {
+    height: clamp(18rem, 40vw, 34rem);
+    margin: 0 calc(-1 * max(var(--gutter), (100vw - var(--container)) / 2)) -8rem 0;
+  }
+  .charter__foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .aspal {
+    --judul: #fff;
+    background: var(--color-surface-dark);
+    color: var(--color-text-inverse-muted);
+  }
+  .aspal h2 {
+    color: #fff;
+    font-size: var(--text-h2);
+  }
+  .aspal :global(h3) {
     color: #fff;
   }
-  .jaminan__ikon :global(svg) {
-    width: 1.4rem;
-    height: 1.4rem;
+  .aspal :global(:focus-visible) {
+    outline-color: #fff;
   }
-  .jaminan h3 {
-    font-size: var(--text-h3);
+  .terima {
+    padding-top: calc(8rem + clamp(4rem, 8vw, 7rem));
+  }
+  .terima h2 {
+    max-width: 16ch;
+    margin-bottom: clamp(2rem, 5vw, 4.5rem);
+  }
+  .jaminan {
+    padding-block: var(--space-section) clamp(2rem, 4vw, 3rem);
+  }
+  .jaminan__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 6rem);
+  }
+  .jaminan__kepala {
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+  }
+  .jaminan__kepala p {
+    max-width: 46ch;
+    font-size: var(--text-lead);
   }
   @media (max-width: 860px) {
-    .charter,
-    .jaminan {
+    .charter__grid,
+    .jaminan__grid {
       grid-template-columns: 1fr;
+    }
+    .charter__foto {
+      margin: 0 calc(-1 * var(--gutter)) -5rem 0;
+    }
+    .terima {
+      padding-top: 9rem;
     }
   }
 </style>

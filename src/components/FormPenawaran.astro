@@ -1,8 +1,9 @@
 ---
-// Form singkat minta penawaran. Tidak ada server: isian disusun jadi pesan WhatsApp.
+// Form singkat minta penawaran. Tidak ada server: isian disusun jadi pesan WhatsApp,
+// dan pratinjau di kanan menampilkan persis pesan yang akan terkirim.
 import Ikon from './Ikon.astro';
 import { getArmada, getKontak } from '../lib/cms';
-import { nomorWa } from '../lib/whatsapp';
+import { nomorWa, pesanPenawaran } from '../lib/whatsapp';
 
 interface Props {
   id?: string;
@@ -14,6 +15,7 @@ const [armada, kontak] = await Promise.all([getArmada(), getKontak()]);
 ---
 
 <form class="form" id={id} data-form-penawaran data-wa={nomorWa(kontak.telepon)} novalidate>
+  <div class="form__isian">
   <div class="form__head">
     <Judul class="form__judul">Minta penawaran</Judul>
     <p>Isi yang Anda tahu saja. Admin membalas lewat WhatsApp dengan harga dan jadwal.</p>
@@ -28,13 +30,13 @@ const [armada, kontak] = await Promise.all([getArmada(), getKontak()]);
       </select>
     </label>
 
-    <label class="field">
+    <label class="field field--dari">
       <span>Muat dari <b aria-hidden="true">*</b></span>
       <input name="dari" id={`${id}-dari`} required autocomplete="off" placeholder="Kota atau kawasan pabrik" aria-describedby={`${id}-dari-galat`} />
       <small class="galat" id={`${id}-dari-galat`} hidden>Tulis kota atau lokasi muat.</small>
     </label>
 
-    <label class="field">
+    <label class="field field--tujuan">
       <span>Tujuan <b aria-hidden="true">*</b></span>
       <input name="tujuan" id={`${id}-tujuan`} required autocomplete="off" placeholder="Kota tujuan" aria-describedby={`${id}-tujuan-galat`} />
       <small class="galat" id={`${id}-tujuan-galat`} hidden>Tulis kota tujuan.</small>
@@ -55,6 +57,12 @@ const [armada, kontak] = await Promise.all([getArmada(), getKontak()]);
     <Ikon nama="wa" /> Kirim lewat WhatsApp
   </button>
   <p class="form__catatan">Tombol ini membuka WhatsApp dengan pesan yang sudah terisi. Tidak ada data yang kami simpan di website.</p>
+  </div>
+
+  <div class="pratinjau" aria-hidden="true">
+    <p class="pratinjau__kop"><Ikon nama="wa" /> Pratinjau pesan Anda</p>
+    <p class="gelembung" data-pratinjau>{pesanPenawaran({})}</p>
+  </div>
 </form>
 
 <script>
@@ -66,7 +74,9 @@ const [armada, kontak] = await Promise.all([getArmada(), getKontak()]);
     // Pilih truk dari ?truk=id atau dari tautan [data-truk] di halaman yang sama
     const pilih = (id: string | null) => {
       const opsi = id && truk.querySelector<HTMLOptionElement>(`option[data-id="${CSS.escape(id)}"]`);
-      if (opsi) truk.value = opsi.value;
+      if (!opsi) return;
+      truk.value = opsi.value;
+      truk.dispatchEvent(new Event('change', { bubbles: true }));
     };
     pilih(new URLSearchParams(location.search).get('truk'));
     document.querySelectorAll<HTMLAnchorElement>('a[data-truk]').forEach((a) => {
@@ -74,6 +84,27 @@ const [armada, kontak] = await Promise.all([getArmada(), getKontak()]);
         a.addEventListener('click', () => pilih(a.dataset.truk ?? null));
       }
     });
+
+    // Satu penyusun pesan untuk pratinjau dan tombol kirim, jadi isinya pasti sama
+    const v = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value.trim();
+    const susun = () => {
+      const tanggal = v('tanggal') && new Date(v('tanggal') + 'T00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      return pesanPenawaran({ truk: v('truk'), dari: v('dari'), tujuan: v('tujuan'), tanggal, muatan: v('muatan') });
+    };
+    const pratinjau = form.querySelector<HTMLElement>('[data-pratinjau]')!;
+    const segarkan = () => {
+      pratinjau.replaceChildren(
+        ...susun().split('\n').map((b) => {
+          const el = document.createElement('span');
+          el.textContent = b;
+          return el;
+        }),
+      );
+      form.classList.toggle('form--rute', Boolean(v('dari') && v('tujuan')));
+    };
+    form.addEventListener('input', segarkan);
+    form.addEventListener('change', segarkan);
+    segarkan();
 
     const wajib = ['dari', 'tujuan'].map((n) => form.elements.namedItem(n) as HTMLInputElement);
     const tandai = (el: HTMLInputElement) => {
@@ -91,10 +122,7 @@ const [armada, kontak] = await Promise.all([getArmada(), getKontak()]);
         salah[0].focus();
         return;
       }
-      const v = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value.trim();
-      const tanggal = v('tanggal') && new Date(v('tanggal') + 'T00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-      const pesan = pesanPenawaran({ truk: v('truk'), dari: v('dari'), tujuan: v('tujuan'), tanggal, muatan: v('muatan') });
-      window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(pesan)}`, '_blank', 'noopener');
+      window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(susun())}`, '_blank', 'noopener');
     });
   });
 </script>
@@ -102,20 +130,76 @@ const [armada, kontak] = await Promise.all([getArmada(), getKontak()]);
 <style>
   .form {
     display: grid;
-    gap: 1.5rem;
-    padding: clamp(1.5rem, 4vw, 2.5rem);
-    border: 1px solid var(--color-border-medium);
-    border-radius: var(--radius-lg);
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
     background: #fff;
     box-shadow: var(--shadow-lg);
     color: var(--color-text-secondary);
+    scroll-margin-top: calc(var(--nav-h) + 1.5rem);
+  }
+  .form__isian {
+    display: grid;
+    gap: 1.6rem;
+    padding: clamp(1.4rem, 4vw, 3.25rem);
+  }
+  .pratinjau {
+    display: grid;
+    align-content: center;
+    gap: 1rem;
+    padding: clamp(1.4rem, 3vw, 2.5rem);
+    background: var(--color-whatsapp);
+    color: #fff;
+  }
+  .pratinjau__kop {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 650;
+  }
+  .pratinjau__kop :global(svg) {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+  .gelembung {
+    position: relative;
+    display: grid;
+    gap: 0.35rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: 14px 3px 14px 14px;
+    background: #fff;
+    color: var(--color-text-primary);
+    font-size: 1rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    box-shadow: 0 14px 34px rgb(14 40 28 / 0.32);
+  }
+  /* Titik muat dan tujuan tersambung begitu keduanya terisi */
+  .field--dari {
+    position: relative;
+  }
+  .field--dari::after {
+    content: '';
+    position: absolute;
+    right: -1.25rem;
+    bottom: calc(1.6rem - 1.5px);
+    width: 1.25rem;
+    height: 3px;
+    background: var(--color-primary);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.5s var(--ease);
+  }
+  .form--rute .field--dari::after {
+    transform: none;
   }
   .form__head {
     display: grid;
     gap: 0.4rem;
   }
   .form__judul {
-    font-size: var(--text-h3);
+    font-stretch: var(--lebar);
+    font-weight: 800;
+    font-size: clamp(1.4rem, 2vw, 1.8rem);
+    letter-spacing: -0.02em;
   }
   .form__grid {
     display: grid;
@@ -141,11 +225,11 @@ const [armada, kontak] = await Promise.all([getArmada(), getKontak()]);
   input,
   select {
     width: 100%;
-    min-height: 3rem;
+    min-height: 3.2rem;
     padding: 0.7rem 0.95rem;
-    border: 1.5px solid #e2d6d6;
+    border: 1.5px solid #878e96;
     border-radius: var(--radius-md);
-    background: var(--color-bg-subtle);
+    background: #fff;
     color: var(--color-text-primary);
     transition:
       border-color 0.2s,
@@ -156,13 +240,13 @@ const [armada, kontak] = await Promise.all([getArmada(), getKontak()]);
   }
   input:hover,
   select:hover {
-    border-color: #cdb9b9;
+    border-color: var(--color-text-primary);
   }
   input:focus,
   select:focus {
     border-color: var(--color-primary);
     background: #fff;
-    outline: 3px solid var(--color-primary-light);
+    outline: 3px solid rgb(196 22 28 / 0.18);
     outline-offset: 0;
   }
   input[aria-invalid='true'] {
@@ -186,9 +270,16 @@ const [armada, kontak] = await Promise.all([getArmada(), getKontak()]);
     margin-top: -0.75rem;
     color: var(--color-text-muted);
     font-size: 0.8125rem;
-    text-align: center;
+  }
+  @media (max-width: 860px) {
+    .form {
+      grid-template-columns: 1fr;
+    }
   }
   @media (max-width: 560px) {
+    .field--dari::after {
+      display: none;
+    }
     .form__grid {
       grid-template-columns: 1fr;
     }

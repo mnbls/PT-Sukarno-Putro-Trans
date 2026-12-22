@@ -1,8 +1,12 @@
 ---
-// Navbar: transparan di atas hero foto, berubah putih saat halaman di-scroll (pola Suka Cita).
+// Navbar: transparan di atas hero, berubah putih saat digulir. Garis merah di tepi bawah = posisi baca.
 import Ikon from './Ikon.astro';
 import { getKontak } from '../lib/cms';
 
+interface Props {
+  terang?: boolean;
+}
+const { terang = false } = Astro.props;
 const kontak = await getKontak();
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const menu = [
@@ -14,7 +18,7 @@ const menu = [
 ];
 ---
 
-<header class="navbar" id="navbar">
+<header class:list={["navbar", { "navbar--terang": terang }]} id="navbar">
   <div class="container navbar__inner">
     <a class="logo" href="/" aria-label={`${kontak.namaPerusahaan}, ke beranda`}>
       <img class="logo__img logo__img--terang" src="/logo-spt-terang.png" alt="" width="772" height="144" />
@@ -35,7 +39,7 @@ const menu = [
       </ul>
     </nav>
 
-    <a class="btn btn-primary navbar__cta" href="/kontak/">Minta Penawaran</a>
+    <a class="btn btn-primary navbar__cta" href="/kontak/#penawaran">Minta Penawaran</a>
 
     <button class="navbar__toggle" type="button" aria-expanded="false" aria-controls="menu-mobile">
       <Ikon nama="menu" class="ikon-buka" />
@@ -57,7 +61,7 @@ const menu = [
         ))
       }
     </ul>
-    <a class="btn btn-primary" href="/kontak/">Minta Penawaran</a>
+    <a class="btn btn-primary" href="/kontak/#penawaran">Minta Penawaran</a>
   </nav>
 </header>
 
@@ -90,11 +94,34 @@ const menu = [
       box-shadow 0.3s var(--ease),
       color 0.3s var(--ease);
   }
-  .navbar--solid {
-    background: rgb(255 255 255 / 0.96);
+  .navbar--terang {
     color: var(--color-text-primary);
-    box-shadow: 0 1px 0 var(--color-border-medium), var(--shadow-sm);
-    backdrop-filter: blur(10px);
+  }
+  .navbar--solid {
+    background: rgb(255 255 255 / 0.94);
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(12px);
+  }
+  /* Garis posisi baca */
+  @supports (animation-timeline: scroll()) {
+    .navbar::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 3px;
+      background: var(--color-primary);
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      animation: baca linear both;
+      animation-timeline: scroll(root block);
+      animation-duration: auto !important;
+    }
+  }
+  @keyframes baca {
+    to {
+      transform: scaleX(1);
+    }
   }
   .navbar__inner {
     display: flex;
@@ -116,9 +143,11 @@ const menu = [
     height: 52px;
   }
   .logo__img--warna,
+  .navbar--terang .logo__img--terang,
   .navbar--solid .logo__img--terang {
     display: none;
   }
+  .navbar--terang .logo__img--warna,
   .navbar--solid .logo__img--warna {
     display: block;
   }
@@ -129,7 +158,7 @@ const menu = [
   }
   .navbar__nav ul {
     display: flex;
-    gap: 1.75rem;
+    gap: 2.25rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -137,45 +166,41 @@ const menu = [
   .nav-link {
     position: relative;
     display: block;
-    padding-block: 0.5rem;
-    font-weight: 500;
-    font-size: 0.9375rem;
+    padding-block: 0.6rem;
+    font-weight: 550;
+    font-size: 0.9688rem;
     text-decoration: none;
-    opacity: 0.9;
-    transition: opacity 0.2s, color 0.2s;
   }
-  .nav-link:hover {
-    opacity: 1;
-  }
-  .nav-link[aria-current='page'] {
-    opacity: 1;
-    font-weight: 600;
-  }
-  .nav-link[aria-current='page']::after {
+  /* Tiga garis logo menyapu di bawah menu, makin tipis */
+  .nav-link::after {
     content: '';
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2px;
-    border-radius: 2px;
-    background: currentColor;
-  }
-  .navbar--solid .nav-link[aria-current='page'] {
+    inset: auto 0 0;
+    height: 9px;
+    background: linear-gradient(currentColor 0 0) 0 0 / 100% 3px no-repeat,
+      linear-gradient(currentColor 0 0) 0 5px / 100% 2px no-repeat,
+      linear-gradient(currentColor 0 0) 0 100% / 100% 1px no-repeat;
     color: var(--color-primary);
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.4s var(--ease);
   }
-  .navbar:not(.navbar--solid) .navbar__cta {
-    background: rgb(255 255 255 / 0.1);
-    border-color: rgb(255 255 255 / 0.6);
-    box-shadow: none;
+  .navbar:not(.navbar--solid, .navbar--terang) .nav-link::after {
+    color: #fff;
   }
-  .navbar:not(.navbar--solid) :focus-visible {
+  .nav-link:hover::after,
+  .nav-link[aria-current='page']::after {
+    clip-path: inset(0);
+  }
+  .nav-link[aria-current='page'] {
+    font-weight: 700;
+  }
+  .navbar:not(.navbar--solid, .navbar--terang) :focus-visible {
     outline-color: #fff;
   }
   .navbar__cta {
-    min-height: 2.6rem;
+    min-height: 2.75rem;
     padding: 0.55rem 1.25rem;
-    font-size: 0.9rem;
+    font-size: 0.9375rem;
   }
   .navbar__toggle {
     display: none;
@@ -231,8 +256,10 @@ const menu = [
       justify-content: space-between;
       padding: 1rem 0;
       border-bottom: 1px solid var(--color-border-medium);
-      font-weight: 600;
-      font-size: 1.25rem;
+      font-weight: 800;
+      font-stretch: var(--lebar);
+      font-size: 1.6rem;
+      letter-spacing: -0.02em;
       text-decoration: none;
     }
     .mobile a[aria-current='page'] {

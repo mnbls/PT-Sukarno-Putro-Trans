@@ -1,74 +1,281 @@
 ---
-// Empat hal yang klien terima di setiap pengiriman: inti pesan "kepastian & transparansi".
+// Empat hal yang klien terima di setiap pengiriman. Di kanan ada tumpukan contoh berkas:
+// ilustrasi statis dengan data disamarkan, BUKAN pelacakan langsung (dan diberi keterangan begitu).
+// Dipakai di atas latar gelap.
 import Ikon from './Ikon.astro';
+import { foto } from '../content/foto';
 const poin = [
-  { ikon: 'idcard', judul: 'Data sopir & truk', isi: 'Nomor polisi, KTP, SIM, STNK, dan nomor sopir dikirim sebelum berangkat.' },
-  { ikon: 'kamera', judul: 'Foto tiba & muat', isi: 'Foto saat truk tiba di lokasi dan saat barang selesai dimuat.' },
-  { ikon: 'navigasi', judul: 'Link GPS 24 jam', isi: 'Pantau sendiri posisi truk tanpa harus menelepon sopir.' },
-  { ikon: 'pesan', judul: 'Respons 24 jam', isi: 'Admin siaga, dan kendala di jalan dilaporkan saat itu juga.' },
+  { id: 'data', judul: 'Data sopir & truk', isi: 'Nomor polisi, KTP, SIM, STNK, dan nomor sopir dikirim sebelum berangkat.' },
+  { id: 'foto', judul: 'Foto tiba & muat', isi: 'Foto saat truk tiba di lokasi dan saat barang selesai dimuat.' },
+  { id: 'gps', judul: 'Link GPS 24 jam', isi: 'Pantau sendiri posisi truk tanpa harus menelepon sopir.' },
+  { id: 'jam', judul: 'Respons 24 jam', isi: 'Admin siaga, dan kendala di jalan dilaporkan saat itu juga.' },
 ] as const;
+const baris = [['Nomor polisi', 62], ['KTP', 84], ['SIM', 70], ['STNK', 78], ['Nomor sopir', 66]] as const;
 ---
 
-<ul class="bukti" role="list">
-  {
-    poin.map((p) => (
-      <li>
-        <span class="bukti__ikon"><Ikon nama={p.ikon} /></span>
-        <div>
-          <h3>{p.judul}</h3>
+<div class="bukti" data-bukti data-aktif="data">
+  <ul class="bukti__daftar" role="list">
+    {
+      poin.map((p, i) => (
+        <li data-reveal>
+          <h3>
+            <button type="button" data-berkas={p.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+              {p.judul}
+            </button>
+          </h3>
           <p>{p.isi}</p>
-        </div>
-      </li>
-    ))
-  }
-</ul>
+        </li>
+      ))
+    }
+  </ul>
+
+  <figure class="berkas" data-reveal>
+    <div class="berkas__tumpuk" aria-hidden="true">
+      <div class="lembar lembar--data" data-lembar="data">
+        <div class="lembar__kop"><Ikon nama="idcard" /><b>Data sopir & truk</b></div>
+        {baris.map(([nama, lebar]) => (
+          <p><span>{nama}</span><i style={`width:${lebar}%`} /></p>
+        ))}
+      </div>
+      <div class="lembar lembar--foto" data-lembar="foto">
+        <img src={foto.layanan.srcset.split(' ')[0]} alt="" width="900" height="675" loading="lazy" />
+        <img src={foto.armada.srcset.split(' ')[0]} alt="" width="900" height="540" loading="lazy" />
+      </div>
+      <div class="lembar lembar--gps" data-lembar="gps">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+          <g fill="none" stroke="#2f343a" stroke-width="9">
+            <path d="M-10 70 120 92 260 40 410 66M-10 210 90 190 210 236 410 196M80 -10 96 100 60 310M300 -10 282 120 330 310M200 -10 190 310" />
+          </g>
+          <path class="rute" d="M60 262 78 190 88 190 190 230 193 150 286 104 300 40" pathLength="1" fill="none" stroke="#e5393f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="60" cy="262" r="9" fill="#16181b" stroke="#fff" stroke-width="5" />
+          <g transform="translate(300 40)"><circle r="22" fill="#e5393f" opacity=".25" /><circle r="11" fill="#e5393f" stroke="#fff" stroke-width="5" /></g>
+        </svg>
+      </div>
+      <div class="lembar lembar--jam" data-lembar="jam">
+        <svg viewBox="0 0 300 300">
+          {Array.from({ length: 24 }, (_, i) => (
+            <rect x="146" y="22" width={i % 6 ? 6 : 10} height={i % 6 ? 22 : 38} fill="currentColor" transform={`rotate(${i * 15} 150 150)`} style={`--i:${i}`} />
+          ))}
+        </svg>
+        <b>24 jam</b>
+      </div>
+    </div>
+    <figcaption>Ilustrasi contoh berkas. Data disamarkan, bukan pelacakan langsung.</figcaption>
+  </figure>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-bukti]').forEach((wadah) => {
+    const tombol = [...wadah.querySelectorAll<HTMLButtonElement>('[data-berkas]')];
+    const pilih = (id: string) => {
+      wadah.dataset.aktif = id;
+      tombol.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.berkas === id)));
+    };
+    tombol.forEach((b) => {
+      b.addEventListener('click', () => pilih(b.dataset.berkas!));
+      b.addEventListener('focus', () => pilih(b.dataset.berkas!));
+      b.closest('li')!.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && pilih(b.dataset.berkas!));
+    });
+  });
+</script>
 
 <style>
   .bukti {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(1.25rem, 3vw, 2.25rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(2.5rem, 7vw, 7rem);
+    align-items: center;
+  }
+  .bukti__daftar {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.4rem);
     margin: 0;
     padding: 0;
     list-style: none;
   }
   li {
-    display: grid;
-    gap: 0.9rem;
-    align-content: start;
+    position: relative;
   }
-  .bukti__ikon {
+  li p {
+    max-width: 42ch;
+    color: var(--color-text-inverse-muted);
+  }
+  button {
+    display: flex;
+    align-items: center;
+    padding: 0.2rem 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    font-stretch: var(--lebar);
+    font-weight: 750;
+    font-size: clamp(1.3rem, 2.1vw, 1.9rem);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    text-align: left;
+    cursor: pointer;
+  }
+  /* Garis logo tumbuh di depan poin yang sedang dilihat */
+  button::before {
+    content: '';
+    flex: none;
+    width: 0;
+    height: 0.95em;
+    margin-right: 0;
+    background: linear-gradient(#e5393f 0 0) 0 0 / 100% 40% no-repeat, linear-gradient(#e5393f 0 0) 0 66% / 100% 22% no-repeat,
+      linear-gradient(#e5393f 0 0) 0 100% / 100% 9% no-repeat;
+    transition:
+      width 0.5s var(--ease),
+      margin 0.5s var(--ease);
+  }
+  button[aria-pressed='true']::before {
+    width: 1.6em;
+    margin-right: 0.5em;
+  }
+
+  .berkas {
+    margin: 0;
+  }
+  .berkas__tumpuk {
+    position: relative;
+    aspect-ratio: 1 / 0.86;
+  }
+  .lembar {
+    position: absolute;
+    inset: 12% 10% 6%;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: #fff;
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-xl);
+    transform-origin: 50% 100%;
+    transition:
+      transform 0.7s var(--ease),
+      filter 0.7s var(--ease);
+    filter: brightness(0.5);
+  }
+  .lembar:nth-child(1) {
+    transform: rotate(-7deg) translate(-7%, -2%);
+  }
+  .lembar:nth-child(2) {
+    transform: rotate(5deg) translate(7%, -6%);
+  }
+  .lembar:nth-child(3) {
+    transform: rotate(-2.5deg) translate(3%, -11%);
+  }
+  .lembar:nth-child(4) {
+    transform: rotate(9deg) translate(9%, 1%);
+  }
+  [data-aktif='data'] [data-lembar='data'],
+  [data-aktif='foto'] [data-lembar='foto'],
+  [data-aktif='gps'] [data-lembar='gps'],
+  [data-aktif='jam'] [data-lembar='jam'] {
+    z-index: 2;
+    transform: none;
+    filter: none;
+  }
+  .lembar--data {
     display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    border-radius: var(--radius-md);
-    background: var(--color-primary-light);
+    align-content: space-evenly;
+    padding: 7% 8%;
+  }
+  .lembar__kop {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+  }
+  .lembar__kop :global(svg) {
+    width: 1.6em;
+    height: 1.6em;
     color: var(--color-primary);
   }
-  .bukti__ikon :global(svg) {
-    width: 1.4rem;
-    height: 1.4rem;
-  }
-  h3 {
-    margin-bottom: 0.3rem;
-    font-size: 1.0625rem;
-  }
-  p {
+  .lembar--data p {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    align-items: center;
+    gap: 1rem;
     font-size: 0.9375rem;
   }
-  @media (max-width: 900px) {
-    .bukti {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  .lembar--data i {
+    height: 0.85em;
+    background: var(--color-bg-muted);
+    transition: width 0.8s var(--ease);
   }
-  @media (max-width: 480px) {
+  .bukti:not([data-aktif='data']) .lembar--data i {
+    width: 20% !important;
+  }
+  .lembar--foto {
+    display: grid;
+    grid-template-rows: 1.15fr 1fr;
+    gap: 6px;
+    padding: 10px;
+  }
+  .lembar--foto img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+    filter: saturate(0.8);
+  }
+  .lembar--gps {
+    background: #1f2327;
+    border: 1px solid #33393f;
+  }
+  .lembar--gps svg {
+    width: 100%;
+    height: 100%;
+  }
+  .rute {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.4s var(--ease);
+  }
+  [data-aktif='gps'] .rute {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1.6s var(--ease) 0.2s;
+  }
+  .lembar--jam {
+    display: grid;
+    place-items: center;
+    background: var(--color-primary);
+    color: #fff;
+  }
+  .lembar--jam > * {
+    grid-area: 1 / 1;
+  }
+  .lembar--jam svg {
+    height: 88%;
+    width: auto;
+  }
+  .lembar--jam rect {
+    opacity: 0.25;
+    transition: opacity 0.3s;
+  }
+  [data-aktif='jam'] .lembar--jam rect {
+    opacity: 1;
+    transition-delay: calc(var(--i) * 28ms);
+  }
+  .lembar--jam b {
+    font-stretch: var(--lebar);
+    font-weight: 800;
+    font-size: clamp(1.6rem, 3.2vw, 2.8rem);
+    letter-spacing: -0.03em;
+  }
+  figcaption {
+    margin-top: 1.25rem;
+    color: var(--color-text-inverse-muted);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+  @media (max-width: 860px) {
     .bukti {
       grid-template-columns: 1fr;
     }
-    li {
-      grid-template-columns: 3rem 1fr;
-      gap: 1rem;
+    .berkas {
+      order: -1;
+      width: min(100%, 460px);
+      margin-inline: auto;
     }
   }
 </style>

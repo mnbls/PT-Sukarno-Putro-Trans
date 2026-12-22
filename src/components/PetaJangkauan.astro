@@ -19,8 +19,8 @@ const kantor = 'left:50.59%;top:60.82%';
           <circle cx="1.5" cy="1.5" r="1.2" fill="rgb(255 255 255 / 0.07)" />
         </pattern>
         <linearGradient id="peta-darat" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#d62a2f" />
-          <stop offset="1" stop-color="#a51217" />
+          <stop offset="0" stop-color="#d3262c" />
+          <stop offset="1" stop-color="#9c1116" />
         </linearGradient>
       </defs>
       <rect width="1000" height="316" fill="url(#peta-titik)" />
@@ -54,7 +54,7 @@ const kantor = 'left:50.59%;top:60.82%';
     height: auto;
   }
   .peta__busur {
-    animation: peta-alir 18s linear infinite;
+    animation: peta-alir 14s linear infinite;
   }
   @keyframes peta-alir {
     to {
@@ -69,6 +69,7 @@ const kantor = 'left:50.59%;top:60.82%';
     gap: 0.4rem;
     transform: translate(-0.3rem, -50%);
     color: #fff;
+    text-shadow: 0 0 3px #a3131a, 0 0 3px #a3131a, 0 0 5px #a3131a;
     font-size: clamp(0.65rem, 1.1vw, 0.8rem);
     font-weight: 600;
     white-space: nowrap;
@@ -87,6 +88,7 @@ const kantor = 'left:50.59%;top:60.82%';
     border-radius: var(--radius-pill);
     background: #fff;
     color: var(--color-text-primary);
+    text-shadow: none;
     font-weight: 500;
     box-shadow: var(--shadow-lg);
     transform: translate(-0.65rem, -50%);
@@ -124,7 +126,7 @@ const kantor = 'left:50.59%;top:60.82%';
     margin-top: 1rem;
     color: var(--color-text-inverse-muted);
     font-size: 0.8125rem;
-    text-align: center;
+    text-align: left;
   }
   @media (prefers-reduced-motion: reduce) {
     .peta__busur,

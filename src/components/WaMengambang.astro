@@ -1,5 +1,6 @@
 ---
-// Tombol WhatsApp mengambang di pojok kanan bawah, label muncul saat kursor mendekat.
+// Tombol WhatsApp mengambang. Muncul setelah hero lewat, dan minggir selama form, ajakan akhir,
+// atau hero terlihat karena di sana sudah ada tombol WhatsApp. Tanpa JS selalu tampil.
 import Ikon from './Ikon.astro';
 import { getKontak } from '../lib/cms';
 import { urlWa } from '../lib/whatsapp';
@@ -8,10 +9,23 @@ const kontak = await getKontak();
 const href = urlWa(kontak.telepon, 'Halo SPT, saya ingin tanya soal sewa truk.');
 ---
 
-<a class="wa-float" href={href} target="_blank" rel="noopener" aria-label="Chat WhatsApp SPT (tab baru)">
+<a class="wa-float" data-wa-float href={href} target="_blank" rel="noopener" aria-label="Chat WhatsApp SPT (tab baru)">
   <span class="wa-float__label" aria-hidden="true">Chat via WhatsApp</span>
   <span class="wa-float__btn"><Ikon nama="wa" /></span>
 </a>
+
+<script>
+  const tombol = document.querySelector<HTMLElement>('[data-wa-float]')!;
+  const sudahAda = new Set<Element>();
+  const io = new IntersectionObserver(
+    (entri) => {
+      entri.forEach((e) => (e.isIntersecting ? sudahAda.add(e.target) : sudahAda.delete(e.target)));
+      tombol.classList.toggle('wa-float--minggir', sudahAda.size > 0);
+    },
+    { threshold: 0.15 },
+  );
+  document.querySelectorAll('main .btn-wa').forEach((el) => io.observe(el));
+</script>
 
 <style>
   .wa-float {
@@ -23,13 +37,23 @@ const href = urlWa(kontak.telepon, 'Halo SPT, saya ingin tanya soal sewa truk.')
     align-items: center;
     gap: 0.6rem;
     text-decoration: none;
+    transition:
+      transform 0.5s var(--ease),
+      opacity 0.3s,
+      visibility 0s;
+  }
+  .wa-float--minggir:not(:focus-visible) {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(150%);
+    transition-delay: 0s, 0s, 0.4s;
   }
   .wa-float__btn {
     display: grid;
     place-items: center;
     width: 3.5rem;
     height: 3.5rem;
-    border-radius: 50%;
+    border-radius: var(--radius-lg);
     background: var(--color-whatsapp);
     color: #fff;
     box-shadow: 0 8px 24px rgb(28 8 9 / 0.2);
@@ -41,7 +65,7 @@ const href = urlWa(kontak.telepon, 'Halo SPT, saya ingin tanya soal sewa truk.')
   }
   .wa-float__label {
     padding: 0.5rem 0.9rem;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-md);
     background: var(--color-surface-dark-alt);
     color: #fff;
     font-weight: 600;
@@ -55,7 +79,7 @@ const href = urlWa(kontak.telepon, 'Halo SPT, saya ingin tanya soal sewa truk.')
   }
   .wa-float:hover .wa-float__btn,
   .wa-float:focus-visible .wa-float__btn {
-    transform: scale(1.06);
+    transform: translateY(-3px);
   }
   .wa-float:hover .wa-float__label,
   .wa-float:focus-visible .wa-float__label {

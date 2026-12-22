@@ -51,7 +51,6 @@ const jsonLd = {
 
 <div class="faq">
   <div class="faq__kepala" data-reveal>
-    <p class="eyebrow">Tanya jawab</p>
     <h2 id="faq-judul">Yang sering ditanyakan pabrik sebelum order.</h2>
     <p>Belum menemukan jawabannya? Admin kami membalas lewat WhatsApp, termasuk di luar jam kantor.</p>
     <a class="btn btn-wa" href={urlWa(kontak.telepon, 'Halo SPT, saya mau bertanya soal sewa truk.')} target="_blank" rel="noopener">
@@ -62,7 +61,7 @@ const jsonLd = {
   <div class="faq__daftar" data-reveal>
     {
       tanya.map((t, i) => (
-        <details class="faq__item" open={i === 0}>
+        <details class="faq__item" name="faq" open={i === 0}>
           <summary>
             <span>{t.q}</span>
             <Ikon nama="plus" />
@@ -79,7 +78,7 @@ const jsonLd = {
 <style>
   .faq {
     display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
     gap: clamp(2rem, 6vw, 5rem);
     align-items: start;
   }
@@ -87,14 +86,27 @@ const jsonLd = {
     position: sticky;
     top: calc(var(--nav-h) + 2rem);
     display: grid;
-    gap: 1rem;
+    gap: 1.25rem;
     justify-items: start;
   }
-  .faq__kepala p:not(.eyebrow) {
+  .faq__kepala h2 {
+    font-size: var(--text-h2);
+  }
+  .faq__kepala p {
     color: var(--color-text-secondary);
   }
   .faq__daftar {
-    border-top: 1px solid var(--color-border-medium);
+    interpolate-size: allow-keywords;
+  }
+  .faq__item::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 0.45s var(--ease),
+      content-visibility 0.45s allow-discrete;
+  }
+  .faq__item[open]::details-content {
+    height: auto;
   }
   .faq__item {
     border-bottom: 1px solid var(--color-border-medium);
@@ -104,9 +116,11 @@ const jsonLd = {
     align-items: center;
     justify-content: space-between;
     gap: 1.25rem;
-    padding: 1.25rem 0;
+    padding: 1.4rem 0;
+    color: var(--color-text-primary);
     font-weight: 700;
-    font-size: 1.0625rem;
+    font-size: clamp(1.0625rem, 1.4vw, 1.3rem);
+    transition: color 0.3s var(--ease);
     line-height: 1.4;
     list-style: none;
     cursor: pointer;
@@ -121,7 +135,7 @@ const jsonLd = {
     padding: 0.3rem;
     box-sizing: content-box;
     border-radius: 50%;
-    background: var(--color-primary-light);
+    background: var(--color-bg-subtle);
     color: var(--color-primary);
     transition:
       transform 0.3s var(--ease),

@@ -2,12 +2,15 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Ikon from '../components/Ikon.astro';
 import BuktiPengiriman from '../components/BuktiPengiriman.astro';
-import ArmadaGrid from '../components/ArmadaGrid.astro';
+import ArmadaKatalog from '../components/ArmadaKatalog.astro';
+import Garis from '../components/Garis.astro';
+import RelRute from '../components/RelRute.astro';
 import AlurKerja from '../components/AlurKerja.astro';
 import FormPenawaran from '../components/FormPenawaran.astro';
 import KantorPeta from '../components/KantorPeta.astro';
 import CtaAkhir from '../components/CtaAkhir.astro';
 import PetaJangkauan from '../components/PetaJangkauan.astro';
+import Kendala from '../components/Kendala.astro';
 import Faq from '../components/Faq.astro';
 import { foto } from '../content/foto';
 import { getKontak } from '../lib/cms';
@@ -21,7 +24,7 @@ const fakta = [
   { angka: '±50', label: 'Sopir bergiliran' },
   { angka: '24 jam', label: 'Posisi truk terpantau' },
 ];
-// Kartu di foto Tentang: bukti kerapian, beda dari angka hero
+// Angka di bagian Tentang: bukti kerapian, beda dari angka hero
 const faktaTentang = [
   { angka: '2017', label: 'Resmi berbadan PT' },
   { angka: '±13.000', label: 'Km sekali servis rutin' },
@@ -32,14 +35,17 @@ const faktaTentang = [
 <BaseLayout
   title="Sewa Truk Charter untuk Pabrik, Jawa–Bali | Sukarno Putro Trans"
   description="Sewa truk charter dengan sopir dan BBM untuk pabrik di Jawa–Bali. Data sopir dikirim sebelum berangkat, posisi truk dipantau 24 jam. Kantor di Sukoharjo."
+  heroTerang
 >
-  <!-- Hero -->
-  <section class="hero">
-    <img class="hero__foto" src={foto.hero.src} alt="" width="2000" height="1146" fetchpriority="high" />
+  <!-- Hero: langit → judul → badan truk → angka. Badan truk ditumpuk di depan judul. -->
+  <section class="hero" data-nada="terang">
+    <div class="hero__adegan">
+      <img class="hero__foto" src={foto.hero.src} srcset={foto.hero.srcset} sizes="(max-width: 760px) 200vw, 100vw" alt="" width={foto.hero.w} height={foto.hero.h} fetchpriority="high" />
+      <img class="hero__foto hero__foto--depan" src={foto.hero.srcDepan} srcset={foto.hero.srcsetDepan} sizes="(max-width: 760px) 200vw, 100vw" alt="" width={foto.hero.w} height={foto.hero.h} />
+    </div>
     <div class="container hero__isi">
-      <p class="hero__eyebrow">PT. Sukarno Putro Trans · Sukoharjo</p>
       <h1>
-        Sewa truk charter <br />untuk pabrik Jawa–Bali, <br /><span>pasti dan terpantau.</span>
+        <span>Sewa truk charter untuk </span><span>pabrik Jawa–&#8288;Bali, </span><span>pasti dan </span><span>terpantau.</span>
       </h1>
       <p class="hero__lead">
         Satu truk utuh untuk kiriman Anda, lengkap dengan sopir dan BBM. Data sopir dikirim sebelum berangkat, posisi
@@ -49,137 +55,124 @@ const faktaTentang = [
         <a class="btn btn-wa" href={urlWa(kontak.telepon, 'Halo SPT, saya ingin minta penawaran sewa truk.')} target="_blank" rel="noopener">
           <Ikon nama="wa" /> Minta penawaran via WhatsApp
         </a>
-        <a class="btn btn-ghost-light" href="#armada">Lihat pilihan truk</a>
+        <a class="btn btn-outline" href="#armada">Lihat pilihan truk</a>
       </div>
-      <dl class="hero__fakta">
-        {fakta.map((f) => (
-          <div>
-            <dt>{f.label}</dt>
-            <dd>{f.angka}</dd>
-          </div>
-        ))}
-      </dl>
     </div>
-  </section>
-
-  <!-- Tentang -->
-  <section class="section tentang" aria-labelledby="tentang-judul">
-    <div class="container tentang__grid">
-      <div class="tentang__teks" data-reveal>
-        <p class="eyebrow">Tentang kami</p>
-        <h2 id="tentang-judul">Usaha keluarga dari Sukoharjo yang tumbuh bersama pabrik.</h2>
-        <p>
-          Sukarno Putro Trans dirintis sejak 2009 dan resmi menjadi PT pada 27 November 2017. Kami fokus pada satu
-          layanan: charter truk penuh untuk satu klien setiap kali jalan, lengkap dengan sopir dan BBM. Tidak ada
-          barang campuran, tidak ada muatan titipan.
-        </p>
-        <p>
-          Klien kami pabrik yang mengirim hasil produksi antarkota. Yang mereka butuhkan adalah harga bersaing dan
-          jadwal yang pasti, jadi setiap pengiriman kami buat terbuka dari muat sampai bongkar.
-        </p>
-        <a class="btn btn-outline" href="/profil/">Profil perusahaan <Ikon nama="panah" /></a>
-      </div>
-      <figure class="tentang__visual" data-reveal>
-        <img src={foto.tentang.src} alt={foto.tentang.alt} width="1200" height="800" loading="lazy" />
-        <dl class="tentang__fakta">
-          {faktaTentang.map((f) => (
+    <div class="hero__bawah">
+      <div class="container">
+        <p>PT. Sukarno Putro Trans · Sukoharjo</p>
+        <dl class="hero__fakta">
+          {fakta.map((f) => (
             <div>
               <dt>{f.label}</dt>
-              <dd>{f.angka}</dd>
+              <dd data-hitung={f.angka.startsWith('±') ? '' : undefined}>{f.angka}</dd>
             </div>
           ))}
         </dl>
-      </figure>
+      </div>
+    </div>
+  </section>
+  <Garis dari="var(--color-surface-dark)" ke="var(--color-bg-canvas)" />
+
+  <!-- Tentang: foto menjulur ke section gelap di bawahnya -->
+  <section class="tentang" id="tentang" aria-labelledby="tentang-judul" data-nada="terang" data-rel="Tentang kami">
+    <div class="container">
+      <h2 id="tentang-judul" data-reveal>Usaha keluarga dari Sukoharjo yang tumbuh bersama pabrik.</h2>
+      <div class="tentang__grid">
+        <figure class="tentang__visual" data-bilah>
+          <img src={foto.tentang.src} srcset={foto.tentang.srcset} sizes="(max-width: 900px) 100vw, 55vw" alt={foto.tentang.alt} width={foto.tentang.w} height={foto.tentang.h} loading="lazy" decoding="async" />
+        </figure>
+        <div class="tentang__teks" data-reveal>
+          <p>
+            Sukarno Putro Trans dirintis sejak 2009 dan resmi menjadi PT pada 27 November 2017. Kami fokus pada satu
+            layanan: charter truk penuh untuk satu klien setiap kali jalan, lengkap dengan sopir dan BBM. Tidak ada
+            barang campuran, tidak ada muatan titipan.
+          </p>
+          <p>
+            Klien kami pabrik yang mengirim hasil produksi antarkota. Yang mereka butuhkan adalah harga bersaing dan
+            jadwal yang pasti, jadi setiap pengiriman kami buat terbuka dari muat sampai bongkar.
+          </p>
+          <dl class="tentang__fakta">
+            {faktaTentang.map((f) => (
+              <div>
+                <dt>{f.label}</dt>
+                <dd data-hitung={f.angka.startsWith('±') ? '' : undefined}>{f.angka}</dd>
+              </div>
+            ))}
+          </dl>
+          <a class="btn btn-outline" href="/profil/">Profil perusahaan <Ikon nama="panah" /></a>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- Jangkauan -->
-  <section class="section section--dark jangkauan" aria-labelledby="jangkauan-judul">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Jangkauan</p>
-        <h2 id="jangkauan-judul">Satu kantor di Sukoharjo, rute ke seluruh Jawa dan Bali.</h2>
-        <p>Satu truk berangkat khusus untuk kiriman Anda, ke tujuan Anda di Jawa dan Bali. Jarak dan kebutuhan tol sudah dihitung di harga sejak awal.</p>
+  <!-- Jangkauan dan bukti: satu bidang aspal tanpa sambungan -->
+  <div class="aspal">
+    <section class="jangkauan" id="jangkauan" aria-labelledby="jangkauan-judul" data-nada="gelap" data-rel="Jangkauan">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 id="jangkauan-judul">Satu kantor di Sukoharjo, rute ke seluruh Jawa dan Bali.</h2>
+          <p>Satu truk berangkat khusus untuk kiriman Anda, ke tujuan Anda di Jawa dan Bali. Jarak dan kebutuhan tol sudah dihitung di harga sejak awal.</p>
+        </div>
       </div>
-      <div data-reveal>
+      <div class="jangkauan__peta" data-reveal>
         <PetaJangkauan />
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Bukti di setiap pengiriman -->
-  <section class="section section--subtle bukti-wrap" aria-labelledby="bukti-judul">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Di setiap pengiriman</p>
-        <h2 id="bukti-judul">Anda tahu siapa sopirnya dan di mana truk Anda sekarang.</h2>
+    <section class="bukti-wrap" id="bukti" aria-labelledby="bukti-judul" data-nada="gelap" data-rel="Di setiap pengiriman">
+      <div class="container">
+        <h2 id="bukti-judul" data-reveal>Anda tahu siapa sopirnya dan di mana truk Anda sekarang.</h2>
+        <BuktiPengiriman />
       </div>
-      <BuktiPengiriman />
-    </div>
-  </section>
+    </section>
+  </div>
+  <Garis dari="var(--color-surface-dark)" ke="var(--color-bg-subtle)" />
 
   <!-- Armada -->
-  <section class="section section--dark" id="armada" aria-labelledby="armada-judul">
+  <section class="armada-wrap" id="armada" aria-labelledby="armada-judul" data-nada="terang" data-rel="Armada kami">
     <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Armada kami</p>
+      <div class="section-head" data-reveal>
         <h2 id="armada-judul">Dari pikap 1 ton sampai wingbox 18 ton.</h2>
         <p>Sekitar 40 truk, mayoritas keluaran 2020 ke atas dan diservis tiap ±13.000 km. Muatan selalu sesuai batas, jadi aman di jembatan timbang.</p>
       </div>
-      <ArmadaGrid form="#penawaran" />
-      <p class="armada__lagi"><a class="btn btn-ghost-light" href="/armada/">Detail semua armada</a></p>
+      <ArmadaKatalog form="#penawaran" />
+      <p class="armada__lagi"><a class="btn btn-outline" href="/armada/">Detail semua armada <Ikon nama="panah" /></a></p>
     </div>
   </section>
+  <Garis dari="var(--color-bg-subtle)" ke="var(--color-primary)" />
 
   <!-- Alur kerja -->
-  <section class="section" aria-labelledby="alur-judul">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Alur kerja</p>
-        <h2 id="alur-judul">Enam tahap, tanpa ada yang ditutupi.</h2>
-        <p>Setiap tahap punya bukti yang bisa Anda pegang, dari order pertama sampai tagihan lunas.</p>
-      </div>
-      <AlurKerja />
-    </div>
-  </section>
+  <AlurKerja
+    id="alur-judul"
+    judul="Enam tahap, tanpa ada yang ditutupi."
+    pengantar="Setiap tahap punya bukti yang bisa Anda pegang, dari order pertama sampai tagihan lunas."
+  />
 
-  <!-- Kalau ada kendala -->
-  <section class="section section--subtle" aria-labelledby="kendala-judul">
-    <div class="container kendala">
-      <img class="kendala__foto" src={foto.layanan.src} alt={foto.layanan.alt} width="1600" height="1200" loading="lazy" data-reveal />
-      <div class="kendala__teks" data-reveal>
-        <p class="eyebrow">Kalau ada kendala</p>
-        <h2 id="kendala-judul">Masalah di jalan dibereskan, bukan disembunyikan.</h2>
-        <ul class="kendala__list" role="list">
-          <li>
-            <Ikon nama="truk" />
-            <div><h3>Truk pengganti</h3><p>Kalau truk mogok dan barang mendesak, kami kirim truk susulan atau minta bantuan rekanan ekspedisi terdekat.</p></div>
-          </li>
-          <li>
-            <Ikon nama="perisai" />
-            <div><h3>Berita acara dua pihak</h3><p>Setiap kejadian dicatat dalam berita acara yang ditandatangani SPT dan klien.</p></div>
-          </li>
-          <li>
-            <Ikon nama="timbang" />
-            <div><h3>Ganti rugi yang jelas</h3><p>Setelah berita acara disepakati, ganti rugi dibayarkan sesuai isinya.</p></div>
-          </li>
-        </ul>
+  <!-- Kalau ada kendala: foto naik menimpa bidang merah -->
+  <section class="kendala" id="kendala" aria-labelledby="kendala-judul" data-nada="terang" data-rel="Kalau ada kendala">
+    <div class="container kendala__grid">
+      <div class="kendala__foto" data-bilah>
+        <img src={foto.kontak.src} srcset={foto.kontak.srcset} sizes="(max-width: 900px) 100vw, 45vw" alt={foto.kontak.alt} width={foto.kontak.w} height={foto.kontak.h} loading="lazy" decoding="async" />
+      </div>
+      <div class="kendala__teks">
+        <h2 id="kendala-judul" data-reveal>Masalah di jalan dibereskan, bukan disembunyikan.</h2>
+        <Kendala />
       </div>
     </div>
   </section>
 
   <!-- Tanya jawab -->
-  <section class="section" aria-labelledby="faq-judul">
+  <section class="tanya" id="tanya-jawab" aria-labelledby="faq-judul" data-nada="terang" data-rel="Tanya jawab">
     <div class="container">
       <Faq />
     </div>
   </section>
 
   <!-- Penawaran + kantor -->
-  <section class="section section--subtle" aria-labelledby="penawaran-judul">
+  <section class="penawaran-wrap" id="minta-penawaran" aria-labelledby="penawaran-judul" data-nada="terang" data-rel="Minta penawaran">
     <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Minta penawaran</p>
+      <div class="section-head" data-reveal>
         <h2 id="penawaran-judul">Tulis rutenya, kami hitungkan.</h2>
         <p>Harga dihitung dari kubikasi, tonase, rute, dan kebutuhan tol. Lebih suka datang langsung? Kantor kami di Wirun, Mojolaban.</p>
       </div>
@@ -191,288 +184,419 @@ const faktaTentang = [
   </section>
 
   <CtaAkhir />
+  <RelRute />
 </BaseLayout>
 
 <style>
-  /* Hero */
+  /* ---------- Hero ----------
+     --w    lebar foto. Truk menempati 27%–75% lebar foto dan tingginya 40% lebar foto.
+     --kaki tinggi pita angka di bawah. Foto dan lapisan depan memakai kotak yang sama persis. */
   .hero {
+    --kaki: 8.5rem;
+    --w: min(150svh, 118vw);
     position: relative;
     display: grid;
-    align-items: center;
-    min-height: 100svh;
-    padding: calc(var(--nav-h) + 3rem) 0 5rem;
-    color: #fff;
-    text-align: center;
-    background: var(--color-surface-dark);
-    overflow: hidden;
+    grid-template-rows: 1fr auto;
+    min-height: max(100svh, 640px);
+    padding-top: calc(var(--nav-h) + clamp(1.5rem, 5.5svh, 4rem));
+    background:
+      linear-gradient(
+        0deg,
+        var(--color-surface-dark) calc(var(--kaki) - 1rem),
+        #4b4b4c calc(var(--kaki) + var(--w) * 0.035),
+        #85888b calc(var(--kaki) + var(--w) * 0.09),
+        #aeb4ba calc(var(--kaki) + var(--w) * 0.15),
+        var(--color-langit) 78%,
+        #dde1e5
+      );
+    overflow: clip;
     isolation: isolate;
+  }
+  .hero__adegan {
+    position: absolute;
+    inset: 0;
+    display: grid;
   }
   .hero__foto {
     position: absolute;
-    inset: 0;
-    z-index: -2;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    right: calc(var(--w) * -0.215);
+    bottom: calc(var(--kaki) - var(--w) * 0.205);
+    width: var(--w);
+    max-width: none;
+    mask: linear-gradient(90deg, transparent 1%, #000 24%), linear-gradient(180deg, transparent, #000 16%);
+    mask-composite: intersect;
   }
-  @media (max-width: 600px) {
-    .hero__foto {
-      object-position: 36% 50%;
-    }
+  /* .hero__adegan sengaja tanpa z-index: foto di belakang judul, lapisan depan di atasnya */
+  .hero__foto {
+    z-index: 0;
   }
-  .hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: 
-      linear-gradient(180deg, rgb(28 8 9 / 0.55) 0%, rgb(28 8 9 / 0.8) 55%, rgb(28 8 9 / 0.35) 100%);
+  .hero__foto--depan {
+    z-index: 2;
+    mask: linear-gradient(90deg, transparent 6%, #000 9%);
   }
   .hero__isi {
+    position: relative;
+    z-index: 1;
     display: grid;
-    gap: 1.4rem;
-    justify-items: center;
-  }
-  .hero__eyebrow {
-    padding: 0.35rem 0.9rem;
-    border: 1px solid rgb(255 255 255 / 0.35);
-    border-radius: var(--radius-full);
-    background: rgb(255 255 255 / 0.08);
-    font-weight: 600;
-    font-size: 0.875rem;
+    align-content: start;
+    justify-items: start;
   }
   .hero h1 {
-    color: #fff;
-    font-size: var(--text-hero);
-    font-weight: 800;
-    line-height: 1.08;
-    letter-spacing: -0.025em;
+    /* Baris memendek ke bawah, mengikuti kemiringan atap truk */
+    font-size: min(var(--text-hero), 8.6svh);
+    line-height: 1;
     text-transform: uppercase;
   }
   .hero h1 span {
-    color: var(--color-accent);
+    display: block;
+  }
+  .hero h1 span:nth-child(n + 3) {
+    color: var(--color-primary-hover);
   }
   .hero__lead {
-    max-width: 56ch;
-    color: var(--color-text-inverse-muted);
+    max-width: min(38ch, 36vw);
+    margin-top: clamp(1.1rem, 2.6svh, 1.9rem);
+    color: var(--color-text-primary);
     font-size: var(--text-lead);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .hero__aksi .btn-outline {
+    background-color: rgb(255 255 255 / 0.86);
   }
   .hero__aksi {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.85rem;
-    margin-top: 0.5rem;
+    gap: 0.75rem;
+    margin-top: clamp(1.25rem, 3svh, 2rem);
+  }
+  .hero__bawah {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    align-items: end;
+    min-height: var(--kaki);
+    padding-bottom: 0.75rem;
+    background: linear-gradient(0deg, var(--color-surface-dark) 72%, transparent);
+    color: #fff;
+  }
+  .hero__bawah .container {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem clamp(2rem, 6vw, 6rem);
+    align-items: end;
+  }
+  .hero__bawah p {
+    max-width: 13ch;
+    color: var(--color-text-inverse-muted);
+    font-size: 0.9375rem;
+    line-height: 1.4;
   }
   .hero__fakta {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    width: min(100%, 760px);
-    margin: clamp(1.5rem, 4vh, 2.75rem) 0 0;
-    padding: 1.1rem 0.5rem;
-    border: 1px solid rgb(255 255 255 / 0.16);
-    border-radius: var(--radius-md);
-    background: rgb(28 8 9 / 0.55);
-    backdrop-filter: blur(10px);
-  }
-  .hero__fakta div {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 0.2rem;
-    padding-inline: 0.75rem;
-  }
-  .hero__fakta div + div {
-    border-left: 1px solid rgb(255 255 255 / 0.16);
-  }
-  .hero__fakta dd {
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
     margin: 0;
-    font-weight: 800;
-    font-size: clamp(1.5rem, 2.6vw, 2.1rem);
-    line-height: 1.05;
-    letter-spacing: -0.01em;
   }
-  .hero__fakta dt {
-    color: var(--color-text-inverse-muted);
-    font-size: 0.8125rem;
-    line-height: 1.3;
-  }
-
-  /* Tentang */
-  .tentang__grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(2.5rem, 6vw, 5rem);
-    align-items: center;
-  }
-  .tentang__teks {
-    display: grid;
-    gap: 1.1rem;
-    justify-items: start;
-  }
-  .tentang__teks h2 {
-    font-size: var(--text-h2);
-  }
-  .tentang__teks .btn {
-    margin-top: 0.5rem;
-  }
-  .tentang__visual {
-    position: relative;
-    margin: 0 0 2.5rem;
-  }
-  .tentang__visual img {
-    width: 100%;
-    aspect-ratio: 4 / 3.4;
-    object-fit: cover;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-lg);
-  }
-  .tentang__fakta {
-    position: absolute;
-    left: clamp(-1.5rem, -2vw, 0rem);
-    right: 1.5rem;
-    bottom: -2.5rem;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    margin: 0;
-    padding: 1.1rem 0.5rem;
-    border-radius: var(--radius-md);
-    background: #fff;
-    box-shadow: var(--shadow-lg);
-  }
+  .hero__fakta div,
   .tentang__fakta div {
     display: flex;
     flex-direction: column-reverse;
-    padding-inline: 1rem;
-    text-align: center;
   }
-  .tentang__fakta div + div {
-    border-left: 1px solid var(--color-border-medium);
+  .hero__fakta dd {
+    margin: 0;
+    font-stretch: var(--lebar);
+    font-weight: 800;
+    font-size: clamp(1.6rem, 3.1vw, 2.9rem);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero__fakta dt {
+    margin-top: 0.4rem;
+    color: var(--color-text-inverse-muted);
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__foto {
+      animation: tiba 1.6s var(--ease);
+    }
+    @keyframes tiba {
+      from {
+        transform: translateX(5%);
+      }
+    }
+    .hero h1 span {
+      animation: naik 0.9s var(--ease) backwards;
+    }
+    .hero h1 span:nth-child(2) {
+      animation-delay: 0.09s;
+    }
+    .hero h1 span:nth-child(3) {
+      animation-delay: 0.18s;
+    }
+    .hero h1 span:nth-child(4) {
+      animation-delay: 0.27s;
+    }
+    @keyframes naik {
+      from {
+        clip-path: inset(0 100% 0 0);
+        transform: translateX(-1.5rem);
+      }
+      to {
+        clip-path: inset(-0.1em 0);
+      }
+    }
+    @supports (animation-timeline: scroll()) {
+      @media (min-width: 901px), (min-width: 761px) and (orientation: landscape) {
+        /* Judul tertinggal saat digulir dan lewat di belakang atap truk */
+      .hero__isi {
+        animation: tertinggal linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 75vh;
+      }
+      @keyframes tertinggal {
+        to {
+          transform: translateY(24vh);
+        }
+      }
+      .hero__lead,
+      .hero__aksi {
+        animation: pudar linear both;
+        animation-timeline: scroll(root);
+        animation-range: 10vh 42vh;
+      }
+      }
+      @keyframes pudar {
+        to {
+          opacity: 0;
+        }
+      }
+    }
+  }
+
+  /* ---------- Tentang ---------- */
+  .tentang {
+    position: relative;
+    z-index: 2;
+    padding-top: clamp(2.5rem, 6vw, 5rem);
+  }
+  .tentang h2 {
+    max-width: 21ch;
+    font-size: clamp(2rem, 1rem + 3.9vw, 4.6rem);
+  }
+  .tentang__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    margin-top: clamp(2.25rem, 5vw, 4.5rem);
+  }
+  .tentang__visual {
+    height: calc(100% + 9rem);
+    min-height: 30rem;
+    margin: 0 0 -9rem calc(-1 * max(var(--gutter), (100vw - var(--container)) / 2));
+    overflow: hidden;
+  }
+  .tentang__visual img,
+  .kendala__foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .tentang__teks {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+    padding-bottom: clamp(3rem, 7vw, 6rem);
+  }
+  .tentang__teks > p {
+    max-width: 58ch;
+    font-size: 1.0625rem;
+  }
+  .tentang__fakta {
+    display: grid;
+    gap: 1.1rem;
+    margin: 1rem 0 0.75rem;
+  }
+  .tentang__fakta div {
+    display: grid;
+    grid-template-columns: minmax(8.5rem, auto) 1fr;
+    gap: 1.25rem;
+    align-items: baseline;
+  }
+  .tentang__fakta dt {
+    order: 2;
   }
   .tentang__fakta dd {
     margin: 0;
     color: var(--color-primary);
+    font-stretch: var(--lebar);
     font-weight: 800;
-    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    font-size: clamp(1.5rem, 2.2vw, 2.1rem);
     line-height: 1.1;
-  }
-  .tentang__fakta dt {
-    font-size: 0.8125rem;
-    line-height: 1.35;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
   }
 
-  /* Armada */
-  .armada__lagi {
-    display: flex;
-    justify-content: center;
-    margin-top: clamp(2rem, 4vw, 3rem);
+  /* ---------- Aspal: jangkauan + bukti ---------- */
+  .aspal {
+    background: radial-gradient(70rem 40rem at 78% 34%, #2a2e33, transparent 70%), var(--color-surface-dark);
+    color: var(--color-text-inverse-muted);
   }
-
-  /* Kendala */
-  .kendala {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(2.5rem, 6vw, 5rem);
-    align-items: center;
+  .aspal h2 {
+    color: #fff;
   }
-  .kendala__foto {
-    width: 100%;
-    aspect-ratio: 4 / 3.6;
-    object-fit: cover;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-lg);
+  .aspal :global(:focus-visible) {
+    outline-color: #fff;
   }
-  .kendala__teks {
-    display: grid;
-    gap: 1.1rem;
+  .jangkauan {
+    padding-top: calc(9rem + clamp(4rem, 8vw, 7rem));
   }
-  .kendala__teks h2 {
+  .jangkauan__peta {
+    width: min(100% - 2 * var(--gutter), 1560px);
+    margin-inline: auto;
+  }
+  .bukti-wrap {
+    padding-block: var(--space-section) clamp(3rem, 6vw, 5rem);
+  }
+  .bukti-wrap h2 {
+    max-width: 20ch;
+    margin-bottom: clamp(2rem, 5vw, 4.5rem);
     font-size: var(--text-h2);
   }
-  .kendala__list {
-    display: grid;
-    gap: 1.25rem;
-    margin: 0.75rem 0 0;
-    padding: 0;
-    list-style: none;
+
+  /* ---------- Armada ---------- */
+  .armada-wrap {
+    padding-block: clamp(2.5rem, 5vw, 4rem) clamp(2.5rem, 5vw, 4rem);
+    background: var(--color-bg-subtle);
   }
-  .kendala__list li {
-    display: grid;
-    grid-template-columns: 3rem 1fr;
-    gap: 1rem;
-    padding: 1.1rem 1.25rem;
-    border: 1px solid var(--color-border-medium);
-    border-radius: var(--radius-md);
-    background: #fff;
-  }
-  .kendala__list :global(svg) {
-    box-sizing: content-box;
-    width: 1.4rem;
-    height: 1.4rem;
-    padding: 0.8rem;
-    border-radius: var(--radius-md);
-    background: var(--color-primary-light);
-    color: var(--color-primary);
-  }
-  .kendala__list h3 {
-    margin-bottom: 0.2rem;
-    font-size: 1.0625rem;
-  }
-  .kendala__list p {
-    font-size: 0.9375rem;
+  .armada__lagi {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: clamp(1.75rem, 4vw, 3rem);
   }
 
-  /* Penawaran */
-  /* Form di tengah, kartu kantor selebar kontainer di bawahnya (keterangan kiri, peta kanan) */
+  /* ---------- Kendala ---------- */
+  .kendala {
+    position: relative;
+    z-index: 2;
+  }
+  .kendala__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(2rem, 6vw, 6rem);
+  }
+  .kendala__foto {
+    min-height: 36rem;
+    margin: -7rem 0 0 calc(-1 * max(var(--gutter), (100vw - var(--container)) / 2));
+  }
+  .kendala__teks {
+    padding-block: clamp(3.5rem, 8vw, 7rem) 2rem;
+  }
+  .kendala__teks h2 {
+    margin-bottom: clamp(1.75rem, 4vw, 3rem);
+    font-size: var(--text-h2);
+  }
+
+  .tanya {
+    padding-block: var(--space-section);
+  }
+
+  /* ---------- Penawaran ---------- */
+  .penawaran-wrap {
+    padding-block: clamp(2rem, 5vw, 4rem) var(--space-section);
+    background: linear-gradient(180deg, #fff, var(--color-bg-subtle) 22rem);
+  }
   .penawaran {
     display: grid;
-    gap: clamp(1.25rem, 3vw, 2rem);
-  }
-  .penawaran > :global(:first-child) {
-    width: 100%;
-    max-width: 860px;
-    margin-inline: auto;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
   }
 
   @media (max-width: 900px) {
     .tentang__grid,
-    .kendala,
-    .penawaran {
+    .kendala__grid {
       grid-template-columns: 1fr;
     }
-    .tentang__fakta {
-      left: 1rem;
-      right: 1rem;
+    .tentang__visual {
+      order: 2;
+      width: calc(100% + var(--gutter));
+      height: 62vw;
+      min-height: 0;
+      margin: 0 0 -5rem calc(-1 * var(--gutter));
+    }
+    .tentang__teks {
+      padding-bottom: 0;
+    }
+    .jangkauan {
+      padding-top: 9.5rem;
+    }
+    .kendala__foto {
+      width: calc(100% + var(--gutter));
+      min-height: 0;
+      height: 66vw;
+      margin: -4rem 0 0 calc(-1 * var(--gutter));
+    }
+    .kendala__teks {
+      padding-top: 0;
     }
   }
-  @media (max-width: 480px) {
+  @media (max-width: 760px), (max-width: 900px) and (orientation: portrait) {
     .hero {
-      text-align: left;
+      /* Urutan ponsel: teks → truk → tombol → angka. --kaki mencakup tombol dan angka. */
+      --kaki: 17.75rem;
+      --w: 158vw;
+      min-height: 100svh;
+    }
+    .hero h1 {
+      font-size: min(8.1vw, 2.9rem);
+    }
+    .hero h1 span {
+      display: inline;
     }
     .hero__isi {
-      justify-items: start;
+      grid-template-rows: auto auto 1fr;
     }
-    .hero h1 br {
-      display: none;
+    .hero__foto {
+      right: 50%;
+      margin-right: calc(var(--w) * -0.49);
+      mask: linear-gradient(180deg, transparent, #000 22% 80%, transparent 98%);
     }
-    .hero__aksi {
-      justify-content: start;
+    .hero__lead {
+      max-width: 38ch;
+      margin-top: 0.9rem;
+      font-size: 1rem;
     }
     .hero__aksi .btn {
       width: 100%;
     }
+    .hero__aksi {
+      align-self: end;
+      width: min(100%, 30rem);
+      margin: calc(var(--w) * 0.4) 0 1.5rem;
+      gap: 0.6rem;
+    }
+    .hero__bawah {
+      min-height: 0;
+      background: linear-gradient(0deg, var(--color-surface-dark) 84%, transparent);
+    }
+    .hero__bawah .container {
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+    }
+    .hero__bawah p {
+      max-width: none;
+      font-size: 0.875rem;
+    }
     .hero__fakta {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      row-gap: 1.1rem;
-      text-align: left;
+      grid-template-columns: 1fr 1fr;
+      justify-content: stretch;
+      gap: 0.9rem 1rem;
     }
-    .hero__fakta div {
-      padding-inline: 0;
-    }
-    .hero__fakta div + div {
-      border-left: 0;
-    }
-    .tentang__fakta div {
-      padding-inline: 0.5rem;
+    .hero__fakta dt {
+      margin-top: 0.2rem;
+      font-size: 0.8125rem;
     }
   }
 </style>

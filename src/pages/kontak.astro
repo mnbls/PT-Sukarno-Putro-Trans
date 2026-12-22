@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroHalaman from '../components/HeroHalaman.astro';
 import FormPenawaran from '../components/FormPenawaran.astro';
 import KantorPeta from '../components/KantorPeta.astro';
+import Garis from '../components/Garis.astro';
 import { foto } from '../content/foto';
 ---
 
@@ -17,7 +18,8 @@ import { foto } from '../content/foto';
     foto={foto.kontak}
   />
 
-  <section class="section section--subtle">
+  <Garis dari="var(--color-surface-dark)" ke="var(--color-bg-subtle)" />
+  <section class="kontak-wrap" data-nada="terang">
     <div class="container kontak">
       <FormPenawaran judul="h2" />
       <KantorPeta />
@@ -26,13 +28,12 @@ import { foto } from '../content/foto';
 </BaseLayout>
 
 <style>
+  .kontak-wrap {
+    padding-block: clamp(2rem, 4vw, 3rem) var(--space-section);
+    background: var(--color-bg-subtle);
+  }
   .kontak {
     display: grid;
-    gap: clamp(1.25rem, 3vw, 2rem);
-  }
-  .kontak > :global(:first-child) {
-    width: 100%;
-    max-width: 860px;
-    margin-inline: auto;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
   }
 </style>

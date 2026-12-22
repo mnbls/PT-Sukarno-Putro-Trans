@@ -1,18 +1,27 @@
 ---
-// Hero berfoto untuk halaman dalam: eyebrow, judul, pengantar di atas foto bergradasi gelap.
+// Hero halaman dalam: judul besar di atas aspal, foto membuka dari kanan dalam bilah mendatar
+// dan melebur ke aspal di sisi kirinya. `eyebrow` tampil sebagai remah roti.
+import type { Foto } from '../content/foto';
 interface Props {
   eyebrow: string;
   judul: string;
   pengantar?: string;
-  foto: { src: string; alt: string };
+  foto: Foto;
 }
 const { eyebrow, judul, pengantar, foto } = Astro.props;
 ---
 
-<section class="hero-halaman">
-  <img class="hero-halaman__foto" src={foto.src} alt="" width="2000" height="1100" fetchpriority="high" />
+<section class="hero-halaman" data-nada="gelap">
+  <div class="hero-halaman__foto">
+    <img src={foto.src} srcset={foto.srcset} sizes="(max-width: 800px) 100vw, 72vw" alt="" width={foto.w} height={foto.h} fetchpriority="high" />
+  </div>
   <div class="container hero-halaman__isi">
-    <p class="hero-halaman__eyebrow">{eyebrow}</p>
+    <nav aria-label="Remah roti">
+      <ol role="list">
+        <li><a href="/">Beranda</a></li>
+        <li aria-current="page">{eyebrow}</li>
+      </ol>
+    </nav>
     <h1>{judul}</h1>
     {pengantar && <p class="hero-halaman__lead">{pengantar}</p>}
     <slot />
@@ -24,48 +33,98 @@ const { eyebrow, judul, pengantar, foto } = Astro.props;
     position: relative;
     display: grid;
     align-items: end;
-    min-height: clamp(380px, 52vh, 500px);
-    padding: calc(var(--nav-h) + 3rem) 0 clamp(3rem, 6vw, 4.5rem);
+    min-height: clamp(480px, 78svh, 760px);
+    padding: calc(var(--nav-h) + 4rem) 0 clamp(3rem, 7vw, 6rem);
     color: #fff;
     background: var(--color-surface-dark);
-    overflow: hidden;
+    overflow: clip;
     isolation: isolate;
   }
   .hero-halaman__foto {
     position: absolute;
-    inset: 0;
-    z-index: -2;
+    inset: 0 0 0 28%;
+    z-index: -1;
+  }
+  .hero-halaman__foto img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    filter: saturate(0.8);
   }
-  .hero-halaman::before {
+  .hero-halaman__foto::after {
     content: '';
     position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--overlay-hero);
+    inset: 0 0 0 -2px;
+    background: linear-gradient(90deg, var(--color-surface-dark) 0%, rgb(22 24 27 / 0.72) 32%, rgb(22 24 27 / 0.1) 75%),
+      linear-gradient(0deg, rgb(22 24 27 / 0.75), transparent 45%), linear-gradient(180deg, rgb(22 24 27 / 0.6), transparent 28%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-halaman__foto img {
+      animation: masuk 1.4s var(--ease);
+    }
+    @supports (animation-timeline: scroll()) {
+      .hero-halaman__foto {
+        animation: turun linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 80vh;
+      }
+    }
+  }
+  @keyframes masuk {
+    from {
+      transform: scale(1.07) translateX(3%);
+    }
+  }
+  @keyframes turun {
+    to {
+      transform: translateY(12%);
+    }
   }
   .hero-halaman__isi {
     display: grid;
-    gap: 1rem;
+    gap: 1.35rem;
     justify-items: start;
   }
-  .hero-halaman__eyebrow {
-    font-weight: 700;
-    font-size: 0.8125rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-accent);
+  ol {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--color-text-inverse-muted);
+    font-size: 0.9375rem;
+  }
+  li + li::before {
+    content: '/';
+    margin-right: 0.5rem;
+    opacity: 0.6;
+  }
+  li a:not(:hover) {
+    text-decoration: none;
+  }
+  li[aria-current] {
+    color: #fff;
+    font-weight: 600;
   }
   h1 {
-    max-width: 18ch;
+    max-width: 14ch;
     color: #fff;
     font-size: var(--text-h1);
   }
   .hero-halaman__lead {
-    max-width: 58ch;
-    color: var(--color-text-inverse-muted);
+    max-width: 50ch;
+    color: #e3e6e9;
     font-size: var(--text-lead);
+  }
+  .hero-halaman :global(:focus-visible) {
+    outline-color: #fff;
+  }
+  @media (max-width: 800px) {
+    .hero-halaman__foto {
+      inset: 0;
+    }
+    .hero-halaman__foto::after {
+      background: linear-gradient(0deg, var(--color-surface-dark) 8%, rgb(22 24 27 / 0.78) 55%, rgb(22 24 27 / 0.45));
+    }
   }
 </style>

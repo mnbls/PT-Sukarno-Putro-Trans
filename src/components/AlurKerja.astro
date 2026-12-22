@@ -1,145 +1,436 @@
 ---
-// Enam tahap kerja SPT, dari order sampai bayar (sumber: wawancara).
-// Ditampilkan sebagai garis waktu: mendatar di layar lebar, menurun di layar sempit.
+// Enam tahap kerja SPT sebagai satu perjalanan (sumber: wawancara). Di atas latar merah.
+// Layar lebar: section menempel dan jalan bergeser mendatar mengikuti gulir (CSS scroll-driven).
+// Ponsel, reduced-motion, atau browser tanpa dukungan: garis menurun biasa, isi sama.
 import Ikon from './Ikon.astro';
+import { foto } from '../content/foto';
+
+interface Props {
+  id: string;
+  judul: string;
+  pengantar?: string;
+}
+const { id, judul, pengantar } = Astro.props;
+
 const tahap = [
-  { ikon: 'pesan', judul: 'Order', isi: 'Hubungi admin lewat WhatsApp atau telepon. Sebutkan rute, muatan, dan tanggal. Harga dihitung dari kubikasi, tonase, rute, dan kebutuhan tol.' },
-  { ikon: 'kamera', judul: 'Muat', isi: 'Sebelum berangkat Anda menerima data sopir dan truk. Ada foto saat truk tiba dan saat barang dimuat.' },
-  { ikon: 'navigasi', judul: 'Perjalanan', isi: 'Pantau posisi truk sendiri lewat link GPS yang berlaku 24 jam. Admin siaga kalau ada pertanyaan.' },
-  { ikon: 'truk', judul: 'Bongkar', isi: 'Barang dibongkar di tujuan. Kalau ada kendala di jalan, kami laporkan terbuka, bukan setelah barang sampai.' },
-  { ikon: 'email', judul: 'Tagihan', isi: 'Tagihan dikirim setelah pengiriman selesai, sesuai harga yang disepakati di awal.' },
-  { ikon: 'cek', judul: 'Bayar', isi: 'Pembayaran menutup satu order. Truk siap untuk kiriman Anda berikutnya.' },
+  { gaya: 'pesan', judul: 'Order', isi: 'Hubungi admin lewat WhatsApp atau telepon. Sebutkan rute, muatan, dan tanggal. Harga dihitung dari kubikasi, tonase, rute, dan kebutuhan tol.' },
+  { gaya: 'foto', foto: foto.layanan, judul: 'Muat', isi: 'Sebelum berangkat Anda menerima data sopir dan truk. Ada foto saat truk tiba dan saat barang dimuat.' },
+  { gaya: 'lebar', foto: foto.profil, judul: 'Perjalanan', isi: 'Pantau posisi truk sendiri lewat link GPS yang berlaku 24 jam. Admin siaga kalau ada pertanyaan.' },
+  { gaya: 'foto', foto: foto.armada, judul: 'Bongkar', isi: 'Barang dibongkar di tujuan. Kalau ada kendala di jalan, kami laporkan terbuka, bukan setelah barang sampai.' },
+  { gaya: 'nota', judul: 'Tagihan', isi: 'Tagihan dikirim setelah pengiriman selesai, sesuai harga yang disepakati di awal.' },
+  { gaya: 'lunas', judul: 'Bayar', isi: 'Pembayaran menutup satu order. Truk siap untuk kiriman Anda berikutnya.' },
 ] as const;
 ---
 
-<ol class="alur" role="list">
-  {
-    tahap.map((t, i) => (
-      <li class="alur__item" data-reveal style={`transition-delay:${i * 60}ms`}>
-        <span class="alur__titik" aria-hidden="true"><Ikon nama={t.ikon} /></span>
-        <div class="alur__isi">
-          <span class="alur__no" aria-hidden="true">Tahap {String(i + 1).padStart(2, '0')}</span>
-          <h3>
-            <span class="sr-only">Tahap {i + 1}: </span>
-            {t.judul}
-          </h3>
-          <p>{t.isi}</p>
-        </div>
-      </li>
-    ))
-  }
-</ol>
+<section class="alur" id="alur" aria-labelledby={id} data-nada="gelap" data-rel="Alur kerja">
+  <div class="alur__layar">
+    <div class="alur__trek">
+      <header class="alur__kepala">
+        <h2 id={id}>{judul}</h2>
+        {pengantar && <p>{pengantar}</p>}
+      </header>
+      <ol role="list">
+        {
+          tahap.map((t, i) => (
+            <li class={`tahap tahap--${t.gaya}`}>
+              <div class="tahap__visual" aria-hidden="true">
+                {'foto' in t && (
+                  <img src={t.foto.src} srcset={t.foto.srcset} sizes="(max-width: 900px) 90vw, 46vw" alt="" width={t.foto.w} height={t.foto.h} loading="lazy" decoding="async" />
+                )}
+                {t.gaya === 'pesan' && (
+                  <div class="obrolan">
+                    <span>Rute</span>
+                    <span>Muatan</span>
+                    <span>Tanggal</span>
+                    <Ikon nama="wa" />
+                  </div>
+                )}
+                {t.gaya === 'nota' && (
+                  <div class="nota"><i /><i /><i /><i /><b /></div>
+                )}
+                {t.gaya === 'lunas' && <div class="lunas"><Ikon nama="cek" /></div>}
+              </div>
+              <span class="tahap__titik" aria-hidden="true">{i + 1}</span>
+              <div class="tahap__teks">
+                <h3>
+                  <span class="sr-only">Tahap {i + 1}: </span>
+                  {t.judul}
+                </h3>
+                <p>{t.isi}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <span class="alur__jalan" aria-hidden="true"></span>
+    </div>
+    <span class="alur__truk" aria-hidden="true"><Ikon nama="truk" /></span>
+  </div>
+</section>
 
 <style>
   .alur {
-    --titik: 3.5rem;
-    --sela: clamp(1rem, 2vw, 1.5rem);
     position: relative;
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: var(--sela);
+    background: var(--color-primary);
+    color: #fff;
+  }
+  .alur :global(:focus-visible) {
+    outline-color: #fff;
+  }
+  h2,
+  h3 {
+    color: #fff;
+  }
+  h2 {
+    font-size: var(--text-h2);
+  }
+  h3 {
+    margin-bottom: 0.5rem;
+    font-stretch: var(--lebar);
+    font-weight: 800;
+    font-size: clamp(1.5rem, 2.6vw, 2.5rem);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  ol {
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  /* Garis yang menyambung titik pertama sampai terakhir */
-  .alur::before {
-    content: '';
-    position: absolute;
-    top: calc(var(--titik) / 2 - 1px);
-    left: calc((100% - 5 * var(--sela)) / 12);
-    right: calc((100% - 5 * var(--sela)) / 12);
-    height: 2px;
-    background: repeating-linear-gradient(90deg, var(--color-primary) 0 10px, transparent 10px 16px);
-    opacity: 0.45;
-  }
-  .alur__item {
-    position: relative;
+  .alur__kepala {
     display: grid;
-    justify-items: center;
-    align-content: start;
-    gap: 1.1rem;
-    text-align: center;
+    gap: 1.25rem;
   }
-  .alur__titik {
-    position: relative;
+  .alur__kepala p {
+    max-width: 40ch;
+    font-size: var(--text-lead);
+  }
+  .tahap__visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .tahap__titik {
     display: grid;
     place-items: center;
-    width: var(--titik);
-    height: var(--titik);
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--color-primary);
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+  }
+  .obrolan {
+    position: relative;
+    display: grid;
+    gap: 0.6rem;
+    justify-items: start;
+    align-content: center;
+    height: 100%;
+  }
+  .obrolan span {
+    padding: 0.6rem 1.1rem;
+    border-radius: 14px 14px 14px 3px;
+    background: #fff;
+    color: var(--color-text-primary);
+    font-weight: 650;
+  }
+  .obrolan span:nth-child(2) {
+    margin-left: 2.5rem;
+    background: var(--color-surface-dark);
+    color: #fff;
+  }
+  .obrolan span:nth-child(3) {
+    margin-left: 1rem;
+  }
+  .obrolan :global(svg) {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+    width: 7rem;
+    height: 7rem;
+    opacity: 0.22;
+  }
+  .nota {
+    display: grid;
+    gap: 0.9rem;
+    align-content: start;
+    width: min(100%, 17rem);
+    height: 100%;
+    padding: 2rem 1.75rem;
+    background: #fff;
+    clip-path: polygon(0 0, 100% 0, 100% 96%, 92% 100%, 84% 96%, 76% 100%, 68% 96%, 60% 100%, 52% 96%, 44% 100%, 36% 96%, 28% 100%, 20% 96%, 12% 100%, 0 96%);
+  }
+  .nota i,
+  .nota b {
+    height: 0.7rem;
+    background: var(--color-bg-muted);
+  }
+  .nota i:nth-child(1) {
+    width: 45%;
+    height: 1.1rem;
+    margin-bottom: 0.5rem;
+    background: var(--color-text-primary);
+  }
+  .nota i:nth-child(3) {
+    width: 80%;
+  }
+  .nota i:nth-child(4) {
+    width: 90%;
+  }
+  .nota b {
+    height: 1.5rem;
+    margin-top: 0.6rem;
+    background: var(--color-primary);
+  }
+  .lunas {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    aspect-ratio: 1;
+    max-width: 100%;
     border-radius: 50%;
     background: #fff;
     color: var(--color-primary);
-    box-shadow:
-      0 0 0 2px var(--color-primary),
-      0 0 0 8px #fff,
-      var(--shadow-md);
-    transition:
-      background-color 0.3s var(--ease),
-      color 0.3s var(--ease);
   }
-  .alur__titik :global(svg) {
-    width: 1.4rem;
-    height: 1.4rem;
-  }
-  .alur__item:first-child .alur__titik,
-  .alur__item:last-child .alur__titik,
-  .alur__item:hover .alur__titik {
-    background: var(--color-primary);
-    color: #fff;
-  }
-  .alur__isi {
-    display: grid;
-    gap: 0.4rem;
-  }
-  .alur__no {
-    color: var(--color-primary);
-    font-weight: 700;
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  h3 {
-    font-size: 1.2rem;
-  }
-  p {
-    font-size: 0.875rem;
-    line-height: 1.55;
+  .lunas :global(svg) {
+    width: 52%;
+    height: 52%;
+    stroke-width: 2.6;
   }
 
-  /* Layar sempit: garis waktu menurun di sisi kiri */
-  @media (max-width: 1000px) {
-    .alur {
-      grid-template-columns: 1fr;
-      gap: 0;
-      max-width: 640px;
-      margin-inline: auto;
+  /* ---------- Bawaan: garis menurun ---------- */
+  .alur__layar {
+    width: min(100% - 2 * var(--gutter), 46rem);
+    margin-inline: auto;
+    padding-block: var(--space-section);
+  }
+  .alur__truk,
+  .alur__jalan {
+    display: none;
+  }
+  .alur__kepala {
+    margin-bottom: 3rem;
+  }
+  .tahap {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 1.1rem 1.1rem;
+    padding-bottom: 3rem;
+  }
+  .tahap:last-child {
+    padding-bottom: 0;
+  }
+  .tahap:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 2.75rem;
+    bottom: 0;
+    left: calc(1.375rem - 1px);
+    width: 2px;
+    background: rgb(255 255 255 / 0.6);
+    transform-origin: 50% 0;
+  }
+  .tahap__titik {
+    grid-area: 1 / 1;
+    position: relative;
+  }
+  .tahap__teks {
+    grid-area: 1 / 2;
+    padding-top: 0.45rem;
+  }
+  .tahap__visual {
+    grid-area: 2 / 2;
+    height: 11rem;
+  }
+  .tahap--foto .tahap__visual,
+  .tahap--lebar .tahap__visual {
+    height: auto;
+    aspect-ratio: 16 / 10;
+    margin-right: calc(-1 * var(--gutter));
+  }
+  .tahap--lunas .tahap__visual {
+    height: 7rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .tahap:not(:last-child)::before {
+        animation: tumbuh linear both;
+        animation-timeline: view();
+        animation-range: entry 60% exit -20%;
+      }
+      @keyframes tumbuh {
+        from {
+          transform: scaleY(0);
+        }
+      }
     }
-    .alur::before {
-      top: calc(var(--titik) / 2);
-      bottom: calc(var(--titik) / 2);
-      left: calc(var(--titik) / 2 - 1px);
-      right: auto;
-      width: 2px;
-      height: auto;
-      background: repeating-linear-gradient(180deg, var(--color-primary) 0 10px, transparent 10px 16px);
-    }
-    .alur__item {
-      grid-template-columns: var(--titik) 1fr;
-      justify-items: start;
-      align-items: start;
-      gap: 1.25rem;
-      padding-bottom: 1.75rem;
-      text-align: left;
-    }
-    .alur__item:last-child {
-      padding-bottom: 0;
-    }
-    .alur__isi {
-      padding-top: 0.35rem;
-    }
-    p {
-      font-size: 0.9375rem;
+  }
+
+  /* ---------- Layar lebar: perjalanan mendatar ---------- */
+  @media (min-width: 901px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .alur {
+        --jalan-y: 64%;
+        height: 480vh;
+        view-timeline: --alur block;
+        view-timeline-inset: 0; /* abaikan scroll-padding navbar */
+      }
+      .alur__layar {
+        position: sticky;
+        top: 0;
+        width: 100%;
+        height: 100vh;
+        margin: 0;
+        padding: 0;
+        overflow: clip;
+      }
+      .alur__trek {
+        position: relative;
+        display: flex;
+        width: max-content;
+        height: 100%;
+        padding-right: 12vw;
+        animation: geser linear both;
+        animation-timeline: --alur;
+        animation-range: contain 0% contain 100%;
+      }
+      @keyframes geser {
+        to {
+          transform: translateX(calc(-100% + 100vw));
+        }
+      }
+      .alur__kepala {
+        align-content: end;
+        width: min(46vw, 44rem);
+        height: var(--jalan-y);
+        margin: 0;
+        padding: 0 0 4.5rem max(var(--gutter), (100vw - var(--container)) / 2);
+      }
+      ol {
+        display: flex;
+        height: 100%;
+      }
+      .tahap {
+        display: block;
+        flex: none;
+        width: 30vw;
+        height: 100%;
+        padding: 0;
+        margin-left: 5vw;
+      }
+      .tahap--lebar {
+        width: 44vw;
+      }
+      .tahap--nota,
+      .tahap--lunas {
+        width: 24vw;
+      }
+      .tahap:not(:last-child)::before {
+        display: none;
+      }
+      .tahap__titik {
+        position: absolute;
+        top: var(--jalan-y);
+        left: 0;
+        z-index: 1;
+        transform: translateY(-50%);
+      }
+      .tahap__teks {
+        position: absolute;
+        top: calc(var(--jalan-y) + 2.6rem);
+        left: 0;
+        width: min(100%, 27rem);
+        padding: 0;
+      }
+      .tahap__visual,
+      .tahap--foto .tahap__visual,
+      .tahap--lebar .tahap__visual,
+      .tahap--lunas .tahap__visual {
+        position: absolute;
+        bottom: calc(100% - var(--jalan-y) + 3rem);
+        left: 0;
+        width: 100%;
+        height: min(42vh, 26vw);
+        margin: 0;
+        aspect-ratio: auto;
+      }
+      /* Foto tahap jalan menembus sampai tepi atas layar */
+      .tahap--lebar .tahap__visual {
+        bottom: calc(100% - var(--jalan-y));
+        height: var(--jalan-y);
+      }
+      .tahap__visual img {
+        animation: bilah linear both;
+        animation-timeline: --alur;
+        animation-range: contain var(--buka) contain var(--penuh);
+      }
+      /* Titik saat tiap foto masuk layar, dihitung dari lebar trek (±270vw, bergeser ±170vw) */
+      .tahap:nth-child(2) {
+        --buka: -4%;
+        --penuh: 9%;
+      }
+      .tahap:nth-child(3) {
+        --buka: 13%;
+        --penuh: 32%;
+      }
+      .tahap:nth-child(4) {
+        --buka: 43%;
+        --penuh: 57%;
+      }
+      @keyframes bilah {
+        from {
+          clip-path: polygon(0 0, 0 0, 0 25%, 0 25%, 0 50%, 0 50%, 0 75%, 0 75%, 0 100%, 0 100%);
+        }
+        55% {
+          clip-path: polygon(0 0, 90% 0, 90% 25%, 55% 25%, 55% 50%, 80% 50%, 80% 75%, 40% 75%, 40% 100%, 0 100%);
+        }
+        to {
+          clip-path: polygon(0 0, 100% 0, 100% 25%, 100% 25%, 100% 50%, 100% 50%, 100% 75%, 100% 75%, 100% 100%, 0 100%);
+        }
+      }
+      /* Jalan putus-putus yang bergeser bersama trek, truk tetap di tengah layar */
+      .alur__jalan {
+        display: block;
+        position: absolute;
+        top: calc(var(--jalan-y) - 2px);
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: repeating-linear-gradient(90deg, #fff 0 34px, transparent 34px 58px);
+      }
+      .alur__truk {
+        position: absolute;
+        top: var(--jalan-y);
+        left: 50%;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        width: 4.5rem;
+        height: 4.5rem;
+        margin: -2.25rem 0 0 -2.25rem;
+        border-radius: 50%;
+        background: var(--color-surface-dark);
+        box-shadow: 0 10px 28px rgb(60 5 7 / 0.45);
+        animation: maju linear both;
+        animation-timeline: --alur;
+        animation-range: contain 0% contain 100%;
+      }
+      @keyframes maju {
+        from {
+          left: 40%;
+        }
+        to {
+          left: 66%;
+        }
+      }
+      .alur__truk :global(svg) {
+        width: 2.1rem;
+        height: 2.1rem;
+      }
     }
   }
 </style>

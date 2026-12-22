@@ -1,0 +1,59 @@
+---
+// Transisi section dari motif logo SPT: bidang warna atas pecah menjadi garis yang makin tipis.
+// Garis meluncur masuk bergantian kiri dan kanan mengikuti gulir (CSS murni; tanpa dukungan, diam di tempat).
+interface Props {
+  dari: string;
+  ke: string;
+}
+const { dari, ke } = Astro.props;
+const bilah = [
+  [0, 20],
+  [25, 15],
+  [46, 11],
+  [64, 8],
+  [80, 5],
+  [92, 2.5],
+];
+---
+
+<div class="garis" style={`background:${ke};color:${dari}`} aria-hidden="true">
+  {bilah.map(([top, tinggi], i) => <span class:list={{ kanan: i % 2 === 1 }} style={`top:${top}%;height:${tinggi}%`} />)}
+</div>
+
+<style>
+  .garis {
+    position: relative;
+    height: clamp(90px, 15vw, 220px);
+    margin-top: -1px;
+    overflow: clip;
+  }
+  span {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    background: currentColor;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .garis {
+        view-timeline: --garis block;
+      }
+      span:not(:first-child) {
+        animation: luncur linear both;
+        animation-timeline: --garis;
+        animation-range: entry 0% cover 62%;
+      }
+      .kanan {
+        --dari: 100%;
+      }
+    }
+  }
+  @keyframes luncur {
+    from {
+      transform: translateX(var(--dari, -100%));
+    }
+    to {
+      transform: none;
+    }
+  }
+</style>
