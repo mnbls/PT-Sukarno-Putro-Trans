@@ -1,0 +1,469 @@
+---
+// Daftar artikel. Semua artikel ada di HTML; skrip di bawah hanya menyaring, mencari, dan membuka bertahap.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArtikelItem from '../../components/ArtikelItem.astro';
+import CtaAkhir from '../../components/CtaAkhir.astro';
+import Garis from '../../components/Garis.astro';
+import Ikon from '../../components/Ikon.astro';
+import { getArtikel, kategoriTerisi, pilihUnggulan } from '../../lib/artikel';
+import { tanggalIndonesia } from '../../lib/artikel-util';
+
+const semua = await getArtikel();
+const unggulan = pilihUnggulan(semua);
+const kategori = kategoriTerisi(semua);
+const PER_HALAMAN = 6;
+const situs = Astro.site!.href.replace(/\/$/, '');
+
+const skema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Beranda', item: `${situs}/` },
+      { '@type': 'ListItem', position: 2, name: 'Artikel', item: `${situs}/artikel/` },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Artikel Transportasi dan Logistik"
+  description="Informasi, tips, dan wawasan seputar transportasi, pilihan armada truk, dan pengiriman barang untuk pabrik dan bisnis di Jawa dan Bali."
+  skema={skema}
+  tanpaIndeks={semua.length === 0}
+>
+  <section class="kepala" data-nada="gelap">
+    <div class="container">
+      <nav aria-label="Remah roti">
+        <ol role="list">
+          <li><a href="/">Beranda</a></li>
+          <li aria-current="page">Artikel</li>
+        </ol>
+      </nav>
+      <div class="kepala__judul">
+        <h1>Wawasan Seputar Transportasi dan Logistik</h1>
+        <p>Temukan informasi, tips, dan wawasan seputar transportasi, pengiriman barang, serta perkembangan industri logistik bersama Sukarno Putro Trans.</p>
+      </div>
+      {
+        unggulan && (
+          <article class="unggulan">
+            <div class="unggulan__foto" data-bilah>
+              <img src={unggulan.gambar.src} srcset={unggulan.gambar.srcset} sizes="(max-width: 900px) 100vw, 62vw" alt={unggulan.gambar.alt} width={unggulan.gambar.w} height={unggulan.gambar.h} fetchpriority="high" />
+            </div>
+            <div class="unggulan__isi">
+              <h2><a href={unggulan.url}>{unggulan.judul}</a></h2>
+              <p>{unggulan.ringkasan}</p>
+              <p class="unggulan__meta">
+                <span>{unggulan.namaKategori}</span>
+                <time datetime={unggulan.tanggal.toISOString().slice(0, 10)}>{tanggalIndonesia(unggulan.tanggal)}</time>
+                {unggulan.draf && <span class="unggulan__draf">Draf</span>}
+              </p>
+              <a class="btn btn-primary" href={unggulan.url} aria-label={`Baca selengkapnya: ${unggulan.judul}`}>
+                Baca Selengkapnya <Ikon nama="panah" />
+              </a>
+            </div>
+          </article>
+        )
+      }
+    </div>
+  </section>
+  <Garis dari="var(--color-surface-dark)" ke="var(--color-bg-canvas)" />
+
+  <section class="daftar" id="daftar" aria-labelledby="daftar-judul" data-daftar data-per={PER_HALAMAN}>
+    <div class="container">
+      <h2 id="daftar-judul">Semua artikel</h2>
+      {
+        semua.length === 0 ? (
+          <div class="kosong">
+            <h3>Belum ada artikel yang diterbitkan.</h3>
+            <p>Tulisan pertama sedang disiapkan. Sementara itu, silakan lihat pilihan truk atau tanyakan kebutuhan Anda ke admin.</p>
+            <div class="kosong__aksi">
+              <a class="btn btn-primary" href="/armada/">Lihat armada</a>
+              <a class="btn btn-outline" href="/kontak/">Hubungi Kami</a>
+            </div>
+          </div>
+        ) : (
+          <>
+            <form class="saring" role="search" action="/artikel/" data-saring>
+              <div class="saring__kategori" role="group" aria-label="Saring menurut kategori">
+                <button type="button" data-pilih-kategori="" aria-pressed="true">Semua Artikel</button>
+                {kategori.map((k) => (
+                  <button type="button" data-pilih-kategori={k.id} aria-pressed="false">
+                    {k.nama} <span aria-hidden="true">{k.jumlah}</span>
+                  </button>
+                ))}
+              </div>
+              <div class="saring__cari">
+                <label for="cari">Cari artikel</label>
+                <div class="saring__isian">
+                  <Ikon nama="cari" />
+                  <input id="cari" name="cari" type="search" placeholder="Judul, kata kunci, atau kategori" autocomplete="off" enterkeyhint="search" />
+                </div>
+              </div>
+            </form>
+            <p class="hasil" role="status" data-hasil>{semua.length} artikel</p>
+
+            <ul class="grid" role="list" data-grid>
+              {semua.map((a) => <ArtikelItem artikel={a} sembunyi={a === unggulan && semua.length > 1} />)}
+            </ul>
+
+            <div class="kosong" data-kosong hidden>
+              <h3>Tidak ada artikel yang cocok.</h3>
+              <p>Coba kata yang lebih singkat, misalnya “CDD” atau “GPS”, atau tampilkan lagi semuanya.</p>
+              <div class="kosong__aksi">
+                <button class="btn btn-primary" type="button" data-reset>Tampilkan semua artikel</button>
+              </div>
+            </div>
+            <p class="lagi" data-lagi hidden>
+              <button class="btn btn-outline" type="button">Muat artikel lainnya</button>
+            </p>
+          </>
+        )
+      }
+    </div>
+  </section>
+
+  <CtaAkhir dari="var(--color-bg-canvas)" />
+</BaseLayout>
+
+<script>
+  import { cocok } from '../../lib/artikel-util';
+
+  const akar = document.querySelector<HTMLElement>('[data-daftar]');
+  const form = akar?.querySelector<HTMLFormElement>('[data-saring]');
+  if (akar && form) {
+    const per = Number(akar.dataset.per);
+    const item = [...akar.querySelectorAll<HTMLElement>('[data-artikel]')];
+    const tombol = [...form.querySelectorAll<HTMLButtonElement>('[data-pilih-kategori]')];
+    const cari = form.querySelector<HTMLInputElement>('#cari')!;
+    const hasil = akar.querySelector<HTMLElement>('[data-hasil]')!;
+    const kosong = akar.querySelector<HTMLElement>('[data-kosong]')!;
+    const lagi = akar.querySelector<HTMLElement>('[data-lagi]')!;
+
+    const param = new URLSearchParams(location.search);
+    const adaKategori = (k: string | null) => tombol.some((t) => t.dataset.pilihKategori === k);
+    let kategori = adaKategori(param.get('kategori')) ? param.get('kategori')! : '';
+    let batas = per;
+    cari.value = param.get('cari') ?? '';
+
+    const terapkan = () => {
+      const kata = cari.value.trim();
+      const menyaring = Boolean(kategori || kata);
+      const lolos = item.filter(
+        (el) => (!kategori || el.dataset.kategori === kategori) && (!kata || cocok(el.dataset.indeks!, kata)),
+      );
+      // Artikel unggulan sudah tampil besar di atas, jadi baru ikut di daftar saat menyaring
+      const tampil = menyaring || item.length === 1 ? lolos : lolos.filter((el) => !('unggulan' in el.dataset));
+      item.forEach((el) => (el.hidden = true));
+      tampil.slice(0, batas).forEach((el) => (el.hidden = false));
+
+      tombol.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.pilihKategori === kategori)));
+      const nama = tombol.find((t) => t.dataset.pilihKategori === kategori)!.firstChild!.textContent!.trim();
+      hasil.textContent = [`${lolos.length} artikel`, kategori && `dalam ${nama}`, kata && `untuk “${kata}”`].filter(Boolean).join(' ');
+      kosong.hidden = lolos.length > 0;
+      lagi.hidden = tampil.length <= batas;
+
+      const p = new URLSearchParams();
+      if (kategori) p.set('kategori', kategori);
+      if (kata) p.set('cari', kata);
+      const alamat = location.pathname + (p.size ? `?${p}` : '') + location.hash;
+      if (alamat !== location.pathname + location.search + location.hash) history.replaceState(null, '', alamat);
+    };
+
+    form.addEventListener('submit', (e) => e.preventDefault());
+    cari.addEventListener('input', () => {
+      batas = per;
+      terapkan();
+    });
+    tombol.forEach((t) =>
+      t.addEventListener('click', () => {
+        kategori = t.dataset.pilihKategori!;
+        batas = per;
+        terapkan();
+      }),
+    );
+    akar.querySelector('[data-reset]')!.addEventListener('click', () => {
+      kategori = '';
+      cari.value = '';
+      batas = per;
+      terapkan();
+      cari.focus();
+    });
+    lagi.addEventListener('click', () => {
+      const dulu = new Set(item.filter((el) => !el.hidden));
+      batas += per;
+      terapkan();
+      item.find((el) => !el.hidden && !dulu.has(el))?.querySelector('a')?.focus({ preventScroll: true });
+    });
+    terapkan();
+  }
+</script>
+
+<style>
+  .kepala {
+    padding: calc(var(--nav-h) + clamp(2.5rem, 5vw, 4.5rem)) 0 clamp(2.5rem, 5vw, 4rem);
+    background: var(--color-surface-dark);
+    color: #e3e6e9;
+  }
+  .kepala :focus-visible {
+    outline-color: #fff;
+  }
+  ol {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0 0 1.35rem;
+    padding: 0;
+    list-style: none;
+    color: var(--color-text-inverse-muted);
+    font-size: 0.9375rem;
+  }
+  li + li::before {
+    content: '/';
+    margin-right: 0.5rem;
+    opacity: 0.6;
+  }
+  ol a:not(:hover) {
+    text-decoration: none;
+  }
+  ol [aria-current] {
+    color: #fff;
+    font-weight: 600;
+  }
+  .kepala__judul {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 1.25rem clamp(1.5rem, 5vw, 5rem);
+    align-items: end;
+  }
+  h1 {
+    max-width: 18ch;
+    color: #fff;
+    font-size: clamp(2rem, 1.2rem + 2.9vw, 3.75rem);
+  }
+  .kepala__judul p {
+    max-width: 46ch;
+    font-size: var(--text-lead);
+  }
+
+  /* Unggulan: teks di kiri, foto menembus tepi kanan layar */
+  .unggulan {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: end;
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+  .unggulan__foto {
+    order: 2;
+    aspect-ratio: 16 / 9.4;
+    margin-right: calc(-1 * max(var(--gutter), (100vw - var(--container)) / 2));
+    overflow: hidden;
+  }
+  .unggulan__foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.8);
+  }
+  .unggulan__isi {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  .unggulan h2 {
+    color: #fff;
+    font-size: clamp(1.6rem, 1rem + 1.9vw, 2.6rem);
+  }
+  .unggulan h2 a {
+    text-decoration: none;
+  }
+  .unggulan h2 a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+  }
+  .unggulan__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 1.1rem;
+    color: var(--color-text-inverse-muted);
+    font-size: 0.9375rem;
+  }
+  .unggulan__meta span:first-child {
+    color: #fff;
+    font-weight: 600;
+  }
+  .unggulan .btn {
+    margin-top: 0.5rem;
+  }
+
+  .daftar {
+    padding-block: clamp(2.5rem, 5vw, 4rem) var(--space-section);
+  }
+  #daftar-judul {
+    font-size: var(--text-h2);
+  }
+  .saring {
+    display: none;
+  }
+  :global(.js) .saring {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem);
+    gap: 1.5rem clamp(1.5rem, 5vw, 5rem);
+    align-items: end;
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--color-border-medium);
+  }
+  .saring__kategori {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.75rem;
+  }
+  .saring button {
+    position: relative;
+    min-height: 2.75rem;
+    padding: 0.4rem 0 0.9rem;
+    border: 0;
+    background: none;
+    color: var(--color-text-secondary);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .saring button span {
+    margin-left: 0.2rem;
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Tiga garis logo, sama seperti menu utama */
+  .saring button::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0.25rem;
+    height: 9px;
+    background: linear-gradient(var(--color-primary) 0 0) 0 0 / 100% 3px no-repeat,
+      linear-gradient(var(--color-primary) 0 0) 0 5px / 100% 2px no-repeat,
+      linear-gradient(var(--color-primary) 0 0) 0 100% / 100% 1px no-repeat;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.4s var(--ease);
+  }
+  .saring button:hover,
+  .saring button[aria-pressed='true'] {
+    color: var(--color-text-primary);
+  }
+  .saring button[aria-pressed='true']::after {
+    clip-path: inset(0);
+  }
+  .saring label {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--color-text-primary);
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+  .saring__isian {
+    position: relative;
+  }
+  .saring__isian :global(svg) {
+    position: absolute;
+    top: 50%;
+    left: 0.9rem;
+    width: 1.15rem;
+    height: 1.15rem;
+    color: var(--color-text-muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .saring input {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.6rem 0.8rem 0.6rem 2.6rem;
+    border: 1px solid #81878e;
+    border-radius: var(--radius-md);
+    background: #fff;
+    color: var(--color-text-primary);
+  }
+  .saring input::placeholder {
+    color: var(--color-text-muted);
+  }
+  .hasil {
+    margin-top: 1.25rem;
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+  }
+
+  /* Irama tujuh–lima lalu lima–tujuh: foto dalam satu baris sama tinggi, lebarnya bergantian.
+     Dihitung dari item yang terlihat, jadi tetap rapi setelah disaring. */
+  .grid {
+    --tinggi-foto: clamp(13rem, 25vw, 22rem);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(2.75rem, 5vw, 4.5rem) clamp(1.5rem, 3vw, 3rem);
+    margin: clamp(1.5rem, 3vw, 2.25rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .grid > :global(li) {
+    grid-column: span 5;
+  }
+  .grid > :global(li[hidden]) {
+    display: none;
+  }
+  .grid > :global(:nth-child(4n + 1 of li:not([hidden]))),
+  .grid > :global(:nth-child(4n of li:not([hidden]))) {
+    grid-column: span 7;
+  }
+  .kosong {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+    padding-block: clamp(2rem, 5vw, 4rem);
+  }
+  .kosong[hidden] {
+    display: none;
+  }
+  .kosong h3 {
+    font-stretch: var(--lebar);
+    font-size: clamp(1.4rem, 1rem + 1.4vw, 2rem);
+  }
+  .kosong p {
+    max-width: 54ch;
+  }
+  .kosong__aksi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+  .lagi {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    text-align: center;
+  }
+
+  @media (max-width: 900px) {
+    .kepala__judul,
+    :global(.js) .saring {
+      grid-template-columns: 1fr;
+    }
+    .unggulan {
+      grid-template-columns: 1fr;
+    }
+    .unggulan__foto {
+      order: 0;
+      margin-left: calc(-1 * var(--gutter));
+    }
+  }
+  @media (max-width: 640px) {
+    .grid {
+      --tinggi-foto: 56vw;
+    }
+    .grid > :global(li),
+    .grid > :global(:nth-child(4n + 1 of li:not([hidden]))),
+    .grid > :global(:nth-child(4n of li:not([hidden]))) {
+      grid-column: 1 / -1;
+    }
+    .saring__kategori {
+      gap: 0 1.35rem;
+    }
+  }
+</style>

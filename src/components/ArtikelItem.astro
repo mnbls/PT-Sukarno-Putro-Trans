@@ -1,0 +1,126 @@
+---
+// Satu artikel di daftar. Foto tanpa kotak kartu; judul adalah tautannya dan area kliknya seluruh item.
+import Ikon from './Ikon.astro';
+import type { Artikel } from '../lib/artikel';
+import { tanggalIndonesia } from '../lib/artikel-util';
+
+interface Props {
+  artikel: Artikel;
+  /** disembunyikan di keadaan awal karena sudah tampil sebagai unggulan */
+  sembunyi?: boolean;
+  class?: string;
+}
+const { artikel: a, sembunyi = false, class: kelas } = Astro.props;
+---
+
+<li class:list={['item', kelas]} data-artikel data-kategori={a.kategori} data-indeks={a.indeks} data-unggulan={sembunyi ? '' : undefined} hidden={sembunyi}>
+  <article>
+    <div class="item__foto">
+      <img src={a.gambar.src} srcset={a.gambar.srcset} sizes="(max-width: 760px) 100vw, 56vw" alt={a.gambar.alt} width={a.gambar.w} height={a.gambar.h} loading="lazy" decoding="async" />
+      {a.draf && <span class="item__draf">Draf</span>}
+    </div>
+    <h3><a href={a.url}>{a.judul}</a></h3>
+    <p class="item__ringkasan">{a.ringkasan}</p>
+    <p class="item__meta">
+      <span>{a.namaKategori}</span>
+      <time datetime={a.tanggal.toISOString().slice(0, 10)}>{tanggalIndonesia(a.tanggal)}</time>
+    </p>
+    <span class="item__baca" aria-hidden="true">Baca selengkapnya <Ikon nama="panah" /></span>
+  </article>
+</li>
+
+<style>
+  article {
+    position: relative;
+    display: grid;
+    align-content: start;
+    justify-items: start;
+  }
+  .item__foto {
+    position: relative;
+    width: 100%;
+    height: var(--tinggi-foto);
+    margin-bottom: 1.35rem;
+    overflow: hidden;
+    background: var(--color-bg-muted);
+  }
+  .item__foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.8) contrast(1.04);
+    transition: transform 0.9s var(--ease);
+  }
+  .item__draf {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-sm);
+    background: rgb(14 16 18 / 0.82);
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  h3 {
+    max-width: 24ch;
+    font-stretch: var(--lebar);
+    font-size: clamp(1.25rem, 0.95rem + 1vw, 1.75rem);
+    transition: color 0.3s var(--ease);
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  h3 a:focus-visible {
+    outline: none;
+  }
+  article:has(a:focus-visible) {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 6px;
+  }
+  .item__ringkasan {
+    max-width: 56ch;
+    margin-top: 0.7rem;
+  }
+  .item__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 1.1rem;
+    margin-top: 0.9rem;
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+  }
+  .item__meta span {
+    color: var(--color-text-primary);
+    font-weight: 600;
+  }
+  .item__baca {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.9rem;
+    color: var(--color-primary);
+    font-weight: 650;
+  }
+  .item__baca :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    transition: transform 0.35s var(--ease);
+  }
+  @media (hover: hover) {
+    article:hover h3 {
+      color: var(--color-primary);
+    }
+    article:hover img {
+      transform: scale(1.03);
+    }
+    article:hover .item__baca :global(svg) {
+      transform: translateX(4px);
+    }
+  }
+</style>

@@ -18,13 +18,32 @@ Company profile jasa sewa truk charter (truk + sopir + BBM) untuk pabrik di Jawa
 ```text
 src/
 ├── components/   # Navbar, Footer, HeroHalaman, ArmadaKatalog, AlurKerja, FormPenawaran, KantorPeta, CtaAkhir, ...
+├── content/artikel/  # Satu berkas Markdown = satu artikel; fotonya di gambar/
 ├── content/      # Konten bawaan (kontak, armada) dari wawancara dan Google Maps; foto.ts = foto sementara
 ├── layouts/      # BaseLayout: SEO, schema.org, navbar, footer, tombol WA
-├── lib/          # cms.ts (ambil data Sanity), whatsapp.ts (semua tautan WA)
-├── pages/        # /, /armada, /layanan, /profil, /kontak, 404
+├── lib/          # cms.ts (ambil data Sanity), whatsapp.ts (semua tautan WA), artikel.ts (satu pintu data artikel)
+├── pages/        # /, /armada, /layanan, /profil, /artikel, /kontak, 404
 ├── sanity/       # Skema Studio: siteSettings (kontak), truk (armada)
 └── styles/       # global.css: token warna, huruf Archivo, tombol (lihat DESIGN.md)
 ```
+
+## Artikel
+
+Tiap artikel adalah satu berkas di `src/content/artikel/`. Isian di bagian atas berkas diperiksa saat build (`src/content.config.ts`), jadi isian yang kosong atau salah langsung ketahuan.
+
+| Ingin | Caranya |
+| :--- | :--- |
+| Meninjau draf | `npm run dev`, lalu buka `/artikel/`. Draf diberi tanda dan catatan yang perlu dikonfirmasi |
+| Menerbitkan | Ubah `status: draf` menjadi `status: terbit`, sesuaikan `tanggal`, lalu deploy |
+| Memilih artikel unggulan | `unggulan: true` di satu artikel. Kalau tidak ada, yang terbaru dipakai |
+| Menambah kategori | `src/content/kategori.ts`. Kategori tanpa artikel terbit tidak ditampilkan |
+| Menaruh gambar di isi | Isi `gambarPendukung`, lalu tulis `<!-- gambar 1 -->` di tempatnya |
+
+Draf tidak pernah ikut di build biasa. Untuk membangun versi peninjauan: `TAMPILKAN_DRAF=1 npm run build` (jangan di-deploy ke produksi).
+
+**Menyambungkan ke CMS nanti.** Halaman hanya mengenal bentuk `Artikel` di `src/lib/artikel.ts`. Buat skema CMS dengan nama isian yang sama seperti di `src/content.config.ts`, lalu ganti isi fungsi `muat()` supaya mengambil dari CMS dan mengembalikan bentuk yang sama. Halaman, pencarian, SEO, dan artikel terkait tidak perlu diubah.
+
+Foto artikel masih foto stok: rak-gudang (CHUTTERSNAP), forklift-muat (metin erkut bayrak), palet-plastik (Sean Thoman), truk-tol-senja (Abhishek Mamidipally), papan-catatan (Vladislav Igumnov), navigasi-ponsel (William Hadley), semuanya Unsplash; sisanya sama dengan foto di `src/content/foto.ts`.
 
 ## Sanity CMS
 

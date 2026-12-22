@@ -41,6 +41,8 @@ Sudut 3–6 px. Foto tanpa sudut membulat, sering menembus tepi layar atau menum
 | `FormPenawaran` | Pratinjau di samping memakai `pesanPenawaran()` yang sama dengan pesan yang dikirim. |
 | `KantorPeta` | Peta lebar dengan kartu alamat menumpang. |
 | `CtaAkhir` | Foto selebar layar; prop `dari` = warna section di atasnya. |
+| `/artikel/` | Kepala aspal dengan satu artikel unggulan (foto menembus tepi kanan), lalu saringan bergaya garis menu dan daftar berirama 7–5 / 5–7 tanpa kotak kartu. Kategori dan tanggal di bawah judul, bukan di atasnya. |
+| `/artikel/[slug]/` | Kepala beton terang, foto utama di perbatasan beton dan putih, daftar isi menempel di kiri (≥1080 px), kolom baca maks. 43rem. Kutipan dibuka tiga garis logo. Ajakan penutup sengaja kecil, bukan `CtaAkhir`. |
 | `WaMengambang` | Minggir selama tombol WhatsApp lain terlihat. |
 
 ## Gerak

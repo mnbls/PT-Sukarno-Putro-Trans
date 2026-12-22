@@ -1,0 +1,577 @@
+---
+// Halaman baca artikel.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Ikon from '../../components/Ikon.astro';
+import { getArtikel, type Artikel } from '../../lib/artikel';
+import { artikelTerkait, tanggalIndonesia } from '../../lib/artikel-util';
+import { getKontak } from '../../lib/cms';
+import { urlWa } from '../../lib/whatsapp';
+
+export async function getStaticPaths() {
+  const semua = await getArtikel();
+  return semua.map((artikel) => ({ params: { slug: artikel.slug }, props: { artikel, terkait: artikelTerkait(artikel, semua) } }));
+}
+interface Props {
+  artikel: Artikel;
+  terkait: Artikel[];
+}
+const { artikel: a, terkait } = Astro.props;
+const kontak = await getKontak();
+const situs = Astro.site!.href.replace(/\/$/, '');
+const alamat = situs + a.url;
+const iso = (t: Date) => t.toISOString().slice(0, 10);
+
+const skema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: a.judul,
+    description: a.seo.deskripsi,
+    image: [situs + a.seo.ogGambar],
+    datePublished: iso(a.tanggal),
+    dateModified: iso(a.diperbarui ?? a.tanggal),
+    articleSection: a.namaKategori,
+    keywords: a.kataKunci.join(', '),
+    inLanguage: 'id',
+    mainEntityOfPage: a.seo.kanonis ?? alamat,
+    author: { '@type': 'Organization', name: a.penulis, url: `${situs}/profil/` },
+    publisher: { '@type': 'Organization', name: kontak.namaPerusahaan, logo: { '@type': 'ImageObject', url: `${situs}/icon-512.png` } },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Beranda', item: `${situs}/` },
+      { '@type': 'ListItem', position: 2, name: 'Artikel', item: `${situs}/artikel/` },
+      { '@type': 'ListItem', position: 3, name: a.judul, item: alamat },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={a.seo.judul}
+  description={a.seo.deskripsi}
+  heroTerang
+  tipe="article"
+  ogJudul={a.seo.ogJudul}
+  ogDeskripsi={a.seo.ogDeskripsi}
+  ogGambar={{ src: a.seo.ogGambar, alt: a.gambar.alt }}
+  kanonis={a.seo.kanonis}
+  terbit={a.tanggal}
+  diperbarui={a.diperbarui}
+  tanpaIndeks={a.draf}
+  skema={skema}
+>
+  <article>
+    <header class="kepala">
+      <div class="container">
+        <nav aria-label="Remah roti">
+          <ol role="list">
+            <li><a href="/">Beranda</a></li>
+            <li><a href="/artikel/">Artikel</a></li>
+            <li aria-current="page">{a.judul}</li>
+          </ol>
+        </nav>
+        {
+          a.draf && (
+            <aside class="draf" aria-label="Catatan draf">
+              <p><strong>Draf, belum terbit.</strong> Halaman ini hanya terlihat saat peninjauan.</p>
+              {a.tinjauan.length > 0 && (
+                <>
+                  <p>Perlu dikonfirmasi perusahaan:</p>
+                  <ul>{a.tinjauan.map((t) => <li>{t}</li>)}</ul>
+                </>
+              )}
+            </aside>
+          )
+        }
+        <h1>{a.judul}</h1>
+        <p class="kepala__lead">{a.ringkasan}</p>
+        <p class="kepala__meta">
+          <a href={`/artikel/?kategori=${a.kategori}#daftar`}>{a.namaKategori}</a>
+          <span>Oleh {a.penulis}</span>
+          <time datetime={iso(a.tanggal)}>{tanggalIndonesia(a.tanggal)}</time>
+          <span>{a.menit} menit baca</span>
+        </p>
+      </div>
+    </header>
+
+    <figure class="utama">
+      <div class="container">
+        <div class="utama__foto">
+          <img src={a.gambar.src} srcset={a.gambar.srcset} sizes="(max-width: 1340px) 100vw, 1400px" alt={a.gambar.alt} width={a.gambar.w} height={a.gambar.h} fetchpriority="high" />
+        </div>
+        {
+          (a.gambar.keterangan || a.gambar.kredit) && (
+            <figcaption>
+              {a.gambar.keterangan} {a.gambar.kredit && <a href={a.gambar.kredit.url} target="_blank" rel="noopener">{a.gambar.kredit.teks}</a>}
+            </figcaption>
+          )
+        }
+      </div>
+    </figure>
+
+    <div class="container baca">
+      {
+        a.daftarIsi.length > 2 && (
+          <nav class="isi-artikel" aria-label="Isi artikel" data-daftar-isi>
+            <ol role="list">
+              {a.daftarIsi.map((d) => <li><a href={`#${d.id}`}>{d.teks}</a></li>)}
+            </ol>
+          </nav>
+        )
+      }
+      <div class="prosa" set:html={a.isi} />
+    </div>
+  </article>
+
+  {
+    terkait.length > 0 && (
+      <section class="terkait" aria-labelledby="terkait-judul">
+        <div class="container">
+          <div class="terkait__kepala">
+            <h2 id="terkait-judul">Artikel terkait</h2>
+            <a class="link-arrow" href="/artikel/">Semua artikel <Ikon nama="panah" /></a>
+          </div>
+          <ul role="list">
+            {terkait.map((t) => (
+              <li>
+                <img src={t.gambar.src} srcset={t.gambar.srcset} sizes="(max-width: 640px) 6.5rem, 14rem" alt="" width={t.gambar.w} height={t.gambar.h} loading="lazy" decoding="async" />
+                <div>
+                  <h3><a href={t.url}>{t.judul}</a></h3>
+                  <p class="terkait__ringkasan">{t.ringkasan}</p>
+                  <p class="terkait__meta"><span>{t.namaKategori}</span> <time datetime={iso(t.tanggal)}>{tanggalIndonesia(t.tanggal)}</time></p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="ajakan" aria-labelledby="ajakan-judul">
+    <div class="container">
+      <h2 id="ajakan-judul">Memerlukan layanan pengiriman barang untuk kebutuhan bisnis Anda?</h2>
+      <div>
+        <p>Ceritakan rute dan muatannya. Admin membalas dengan pilihan truk dan harga.</p>
+        <div class="ajakan__aksi">
+          <a class="btn btn-primary" href="/kontak/">Hubungi Kami</a>
+          <a class="btn btn-wa" href={urlWa(kontak.telepon, `Halo SPT, saya habis membaca artikel "${a.judul}" dan ingin bertanya soal sewa truk.`)} target="_blank" rel="noopener">
+            <Ikon nama="wa" /> WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Tandai bagian yang sedang dibaca di daftar isi
+  const daftar = document.querySelector('[data-daftar-isi]');
+  if (daftar) {
+    const tautan = [...daftar.querySelectorAll<HTMLAnchorElement>('a')];
+    const judul = tautan.map((t) => document.getElementById(decodeURIComponent(t.hash.slice(1)))!);
+    const tandai = () => {
+      const i = judul.findLastIndex((h) => h.getBoundingClientRect().top < innerHeight * 0.35);
+      tautan.forEach((t, n) => (n === i ? t.setAttribute('aria-current', 'location') : t.removeAttribute('aria-current')));
+    };
+    addEventListener('scroll', tandai, { passive: true });
+    tandai();
+  }
+</script>
+
+<style>
+  .kepala {
+    padding: calc(var(--nav-h) + clamp(2rem, 4vw, 3.5rem)) 0 clamp(2rem, 4vw, 3.25rem);
+    background: var(--color-bg-subtle);
+  }
+  .kepala ol {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
+    padding: 0;
+    list-style: none;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+  .kepala ol li + li::before {
+    content: '/';
+    margin-right: 0.5rem;
+    opacity: 0.6;
+  }
+  .kepala ol a:not(:hover) {
+    text-decoration: none;
+  }
+  .kepala ol [aria-current] {
+    overflow: hidden;
+    color: var(--color-text-primary);
+    font-weight: 600;
+    text-overflow: ellipsis;
+  }
+  .draf {
+    max-width: 62rem;
+    margin-bottom: 2rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--color-text-primary);
+    border-radius: var(--radius-md);
+    background: #fff;
+    color: var(--color-text-primary);
+    font-size: 0.9375rem;
+  }
+  .draf ul {
+    margin: 0.25rem 0 0;
+    padding-left: 1.2rem;
+  }
+  h1 {
+    max-width: 20ch;
+    font-size: clamp(2rem, 1.15rem + 3vw, 3.9rem);
+  }
+  .kepala__lead {
+    max-width: 56ch;
+    margin-top: 1.35rem;
+    color: var(--color-text-secondary);
+    font-size: clamp(1.125rem, 0.95rem + 0.7vw, 1.45rem);
+    line-height: 1.5;
+  }
+  .kepala__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.4rem;
+    margin-top: 1.5rem;
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+  }
+  .kepala__meta a {
+    color: var(--color-primary);
+    font-weight: 650;
+  }
+
+  /* Foto duduk di perbatasan beton dan putih, menembus tepi kanan layar */
+  .utama {
+    margin: 0;
+    background: linear-gradient(var(--color-bg-subtle) 45%, var(--color-bg-canvas) 45%);
+  }
+  .utama__foto {
+    margin-right: calc(-1 * max(var(--gutter), (100vw - var(--container)) / 2));
+  }
+  .utama img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 7.6;
+    max-height: 72svh;
+    object-fit: cover;
+    filter: saturate(0.85);
+  }
+  .utama figcaption {
+    margin-top: 0.75rem;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+  }
+
+  .baca {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: clamp(2.5rem, 5vw, 4.5rem) var(--space-section);
+  }
+  .isi-artikel {
+    display: none;
+  }
+  @media (min-width: 1080px) {
+    .baca {
+      grid-template-columns: 15rem minmax(0, 43rem);
+      gap: clamp(3rem, 7vw, 7rem);
+    }
+    .isi-artikel {
+      position: sticky;
+      top: calc(var(--nav-h) + 2.5rem);
+      display: block;
+      align-self: start;
+      max-height: calc(100svh - var(--nav-h) - 4rem);
+      overflow-y: auto;
+    }
+    .baca > .prosa:only-child {
+      grid-column: 2;
+    }
+  }
+  .isi-artikel ol {
+    display: grid;
+    gap: 0.2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .isi-artikel a {
+    display: grid;
+    grid-template-columns: 1.6rem 1fr;
+    gap: 0.75rem;
+    padding: 0.35rem 0;
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+  .isi-artikel a::before {
+    content: '';
+    width: 0.8rem;
+    height: 3px;
+    margin-top: 0.6em;
+    background: currentColor;
+    opacity: 0.45;
+    transition: width 0.4s var(--ease);
+  }
+  .isi-artikel a:hover,
+  .isi-artikel a[aria-current] {
+    color: var(--color-text-primary);
+  }
+  .isi-artikel a[aria-current] {
+    font-weight: 650;
+  }
+  .isi-artikel a[aria-current]::before {
+    width: 1.6rem;
+    background: var(--color-primary);
+    opacity: 1;
+  }
+
+  /* Prosa: HTML dari Markdown, jadi gayanya global di dalam .prosa */
+  .prosa {
+    max-width: 43rem;
+    color: #2c3136;
+    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+    line-height: 1.75;
+  }
+  .prosa :global(> * + *) {
+    margin-top: 1.25em;
+  }
+  .prosa :global(> p:first-child) {
+    color: var(--color-text-primary);
+    font-size: 1.15em;
+    line-height: 1.65;
+  }
+  .prosa :global(h2) {
+    margin-top: 2.1em;
+    font-size: clamp(1.5rem, 1.15rem + 1.2vw, 2.1rem);
+    line-height: 1.12;
+  }
+  .prosa :global(h3) {
+    margin-top: 1.9em;
+    font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+  }
+  .prosa :global(h2 + *),
+  .prosa :global(h3 + *) {
+    margin-top: 0.8em;
+  }
+  .prosa :global(strong) {
+    color: var(--color-text-primary);
+    font-weight: 700;
+  }
+  .prosa :global(a) {
+    color: var(--color-primary);
+    font-weight: 550;
+    text-decoration-thickness: 1px;
+  }
+  .prosa :global(a:hover) {
+    text-decoration-thickness: 3px;
+  }
+  .prosa :global(ul),
+  .prosa :global(ol) {
+    padding-left: 1.5em;
+  }
+  .prosa :global(li + li) {
+    margin-top: 0.5em;
+  }
+  .prosa :global(li::marker) {
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+  /* Kutipan dibuka tiga garis logo */
+  .prosa :global(blockquote) {
+    margin: 2em 0 0;
+    padding: 1.6rem 0 0;
+    background: linear-gradient(var(--color-primary) 0 0) 0 0 / 5rem 5px no-repeat,
+      linear-gradient(var(--color-primary) 0 0) 0 8px / 5rem 3px no-repeat,
+      linear-gradient(var(--color-primary) 0 0) 0 14px / 5rem 1px no-repeat;
+    color: var(--color-text-primary);
+    font-stretch: 108%;
+    font-weight: 600;
+    font-size: 1.2em;
+    line-height: 1.5;
+  }
+  .prosa :global(blockquote + *) {
+    margin-top: 2em;
+  }
+  .prosa :global(blockquote p) {
+    margin: 0;
+  }
+  .prosa :global(code) {
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-subtle);
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+  }
+  .prosa :global(figure) {
+    margin: 2.25em 0;
+  }
+  .prosa :global(figure img) {
+    width: 100%;
+    filter: saturate(0.85);
+  }
+  .prosa :global(figcaption) {
+    margin-top: 0.7rem;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .prosa :global(figcaption a) {
+    color: inherit;
+  }
+  .prosa :global(.tabel) {
+    overflow-x: auto;
+  }
+  .prosa :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95em;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+  .prosa :global(th),
+  .prosa :global(td) {
+    padding: 0.8rem 1rem 0.8rem 0;
+    text-align: left;
+    vertical-align: top;
+  }
+  .prosa :global(thead th) {
+    border-bottom: 3px solid var(--color-text-primary);
+    color: var(--color-text-secondary);
+    font-weight: 600;
+  }
+  .prosa :global(tbody tr + tr) {
+    border-top: 1px solid var(--color-border-medium);
+  }
+  .prosa :global(td:first-child) {
+    color: var(--color-text-primary);
+    font-weight: 650;
+  }
+
+  .terkait {
+    padding-block: clamp(3rem, 6vw, 5rem);
+    border-top: 1px solid var(--color-border-medium);
+  }
+  .terkait__kepala {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .terkait h2 {
+    font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.4rem);
+  }
+  .link-arrow :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .terkait ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .terkait li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: clamp(1rem, 3vw, 2.5rem);
+    align-items: center;
+    padding-block: 1.4rem;
+  }
+  .terkait li + li {
+    border-top: 1px solid var(--color-border-medium);
+  }
+  .terkait img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    filter: saturate(0.8);
+  }
+  .terkait h3 {
+    font-stretch: var(--lebar);
+    font-size: clamp(1.1rem, 0.95rem + 0.8vw, 1.5rem);
+  }
+  .terkait h3 a {
+    text-decoration: none;
+  }
+  .terkait h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .terkait li:hover h3 {
+    color: var(--color-primary);
+  }
+  .terkait__ringkasan {
+    max-width: 68ch;
+    margin-top: 0.5rem;
+  }
+  .terkait__meta {
+    margin-top: 0.5rem;
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+  }
+  .terkait__meta time {
+    white-space: nowrap;
+  }
+  .terkait__meta span {
+    margin-right: 0.8rem;
+    color: var(--color-text-primary);
+    font-weight: 600;
+  }
+
+  .ajakan {
+    padding-block: clamp(3rem, 6vw, 5rem);
+    background: var(--color-bg-subtle);
+  }
+  .ajakan > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 1.5rem clamp(1.5rem, 5vw, 5rem);
+    align-items: end;
+  }
+  .ajakan h2 {
+    max-width: 24ch;
+    font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.5rem);
+  }
+  .ajakan__aksi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  @media (max-width: 860px) {
+    .utama__foto {
+      margin-left: calc(-1 * var(--gutter));
+    }
+    .utama img {
+      aspect-ratio: 16 / 10;
+    }
+    .ajakan > div {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    .terkait li {
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      align-items: start;
+    }
+    .terkait img {
+      aspect-ratio: 1;
+    }
+    .terkait__ringkasan {
+      display: none;
+    }
+  }
+</style>

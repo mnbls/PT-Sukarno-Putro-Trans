@@ -12,12 +12,36 @@ interface Props {
   description: string;
   /** hero halaman berlatar terang: navbar memakai logo berwarna dan teks gelap sejak awal */
   heroTerang?: boolean;
+  /** hanya artikel: tipe Open Graph, judul/deskripsi/gambar bagikan, dan alamat asli bila terbit di tempat lain */
+  tipe?: 'website' | 'article';
+  ogJudul?: string;
+  ogDeskripsi?: string;
+  ogGambar?: { src: string; alt: string };
+  kanonis?: string;
+  terbit?: Date;
+  diperbarui?: Date;
+  tanpaIndeks?: boolean;
+  /** schema.org tambahan untuk halaman ini */
+  skema?: object[];
 }
 
-const { title, description, heroTerang = false } = Astro.props;
+const {
+  title,
+  description,
+  heroTerang = false,
+  tipe = 'website',
+  ogJudul,
+  ogDeskripsi = description,
+  ogGambar = { src: '/og-image.jpg', alt: 'Sewa truk charter untuk pabrik Jawa–Bali, PT Sukarno Putro Trans' },
+  kanonis,
+  terbit,
+  diperbarui,
+  tanpaIndeks = false,
+  skema = [],
+} = Astro.props;
 const kontak = await getKontak();
 const site = (Astro.site?.href ?? 'https://sukarnoputrotrans.my.id/').replace(/\/$/, '');
-const canonical = new URL(Astro.url.pathname, site).href;
+const canonical = kanonis ?? new URL(Astro.url.pathname, site).href;
 const judul = title.includes('Sukarno Putro Trans') ? title : `${title} | Sukarno Putro Trans`;
 
 const schema = {
@@ -41,7 +65,7 @@ const schema = {
   geo: { '@type': 'GeoCoordinates', latitude: kontak.lat, longitude: kontak.lng },
   hasMap: kontak.mapsUrl,
 };
-const jsonLd = JSON.stringify(schema).replace(/</g, '\\u003c');
+const jsonLd = [schema, ...skema].map((s) => JSON.stringify(s).replace(/</g, '\\u003c'));
 ---
 
 <!doctype html>
@@ -54,21 +78,24 @@ const jsonLd = JSON.stringify(schema).replace(/</g, '\\u003c');
     <meta name="description" content={description} />
     <link rel="preload" href={hurufUtama} as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={canonical} />
+    {tanpaIndeks && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={tipe} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:title" content={judul} />
-    <meta property="og:description" content={description} />
+    <meta property="og:title" content={ogJudul ?? judul} />
+    <meta property="og:description" content={ogDeskripsi} />
     <meta property="og:locale" content="id_ID" />
     <meta property="og:site_name" content="PT Sukarno Putro Trans" />
-    <meta property="og:image" content={`${site}/og-image.jpg`} />
+    <meta property="og:image" content={new URL(ogGambar.src, site).href} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Sewa truk charter untuk pabrik Jawa–Bali, PT Sukarno Putro Trans" />
+    <meta property="og:image:alt" content={ogGambar.alt} />
+    {terbit && <meta property="article:published_time" content={terbit.toISOString()} />}
+    {diperbarui && <meta property="article:modified_time" content={diperbarui.toISOString()} />}
     <meta name="twitter:card" content="summary_large_image" />
-    <script is:inline type="application/ld+json" set:html={jsonLd} />
+    {jsonLd.map((isi) => <script is:inline type="application/ld+json" set:html={isi} />)}
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>

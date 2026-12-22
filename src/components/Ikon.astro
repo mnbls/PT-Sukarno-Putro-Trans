@@ -2,7 +2,7 @@
 // Ikon garis 24px bergaya Lucide (stroke 2). WhatsApp memakai logo resminya.
 export type NamaIkon =
   | 'wa' | 'telepon' | 'lokasi' | 'panah' | 'menu' | 'tutup' | 'jam' | 'email'
-  | 'idcard' | 'kamera' | 'navigasi' | 'pesan' | 'perisai' | 'truk' | 'timbang' | 'plus' | 'cek';
+  | 'idcard' | 'kamera' | 'navigasi' | 'pesan' | 'perisai' | 'truk' | 'timbang' | 'plus' | 'cek' | 'cari';
 interface Props {
   nama: NamaIkon;
   class?: string;
@@ -35,6 +35,7 @@ const { nama, class: kelas } = Astro.props;
   {nama === 'panah' && <path d="M5 12h14M13 6l6 6-6 6" />}
   {nama === 'menu' && <path d="M4 6h16M4 12h16M4 18h16" />}
   {nama === 'tutup' && <path d="M6 6l12 12M18 6 6 18" />}
+  {nama === 'cari' && (<><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>)}
   {nama === 'plus' && <path d="M12 5v14M5 12h14" />}
   {nama === 'cek' && <path d="m5 12 5 5L20 7" />}
   {nama === 'jam' && (<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>)}
