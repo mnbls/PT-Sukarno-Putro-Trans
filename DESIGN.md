@@ -45,7 +45,7 @@ Sudut 3–6 px. Foto tanpa sudut membulat, sering menembus tepi layar atau menum
 
 ## Gerak
 
-CSS scroll-driven animation (`animation-timeline`) selalu di dalam `@supports` dan `prefers-reduced-motion: no-preference`; tanpa itu isi tetap lengkap dan diam. JS hanya untuk memilih armada/berkas, hitung angka, dan rel. Tanpa JS semua isi tetap terbaca.
+CSS scroll-driven animation (`animation-timeline`) selalu di dalam `@supports` dan `prefers-reduced-motion: no-preference`; tanpa itu isi tetap lengkap dan diam. Tulis sebagai longhand (`animation-name`, `-timing-function`, `-fill-mode`, `-timeline`), bukan shorthand `animation`: pengemas CSS merusaknya. `scripts/cek-css.mjs` menggagalkan build kalau terjadi lagi. JS hanya untuk memilih armada/berkas, hitung angka, dan rel. Tanpa JS semua isi tetap terbaca.
 
 ## Foto
 

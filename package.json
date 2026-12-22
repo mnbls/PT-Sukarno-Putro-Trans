@@ -8,9 +8,9 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/cek-css.mjs",
     "preview": "astro preview",
-    "check": "node --test src/lib/*.test.ts && astro build",
+    "check": "node --test src/lib/*.test.ts && npm run build",
     "astro": "astro"
   },
   "dependencies": {

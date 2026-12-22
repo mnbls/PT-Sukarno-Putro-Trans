@@ -258,7 +258,9 @@ const tahap = [
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       .tahap:not(:last-child)::before {
-        animation: tumbuh linear both;
+        animation-name: tumbuh;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: view();
         animation-range: entry 60% exit -20%;
       }
@@ -275,7 +277,7 @@ const tahap = [
     @supports (animation-timeline: view()) {
       .alur {
         --jalan-y: 64%;
-        height: 480vh;
+        height: 380vh;
         view-timeline: --alur block;
         view-timeline-inset: 0; /* abaikan scroll-padding navbar */
       }
@@ -294,7 +296,9 @@ const tahap = [
         width: max-content;
         height: 100%;
         padding-right: 12vw;
-        animation: geser linear both;
+        animation-name: geser;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: --alur;
         animation-range: contain 0% contain 100%;
       }
@@ -305,7 +309,7 @@ const tahap = [
       }
       .alur__kepala {
         align-content: end;
-        width: min(46vw, 44rem);
+        width: calc(max(var(--gutter), (100vw - var(--container)) / 2) + min(38vw, 42rem));
         height: var(--jalan-y);
         margin: 0;
         padding: 0 0 4.5rem max(var(--gutter), (100vw - var(--container)) / 2);
@@ -364,7 +368,9 @@ const tahap = [
         height: var(--jalan-y);
       }
       .tahap__visual img {
-        animation: bilah linear both;
+        animation-name: bilah;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: --alur;
         animation-range: contain var(--buka) contain var(--penuh);
       }
@@ -415,11 +421,13 @@ const tahap = [
         border-radius: 50%;
         background: var(--color-surface-dark);
         box-shadow: 0 10px 28px rgb(60 5 7 / 0.45);
-        animation: maju linear both;
+        animation-name: maju-truk;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: --alur;
         animation-range: contain 0% contain 100%;
       }
-      @keyframes maju {
+      @keyframes maju-truk {
         from {
           left: 40%;
         }

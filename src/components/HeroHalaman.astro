@@ -64,7 +64,9 @@ const { eyebrow, judul, pengantar, foto } = Astro.props;
     }
     @supports (animation-timeline: scroll()) {
       .hero-halaman__foto {
-        animation: turun linear both;
+        animation-name: turun;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: scroll(root);
         animation-range: 0 80vh;
       }

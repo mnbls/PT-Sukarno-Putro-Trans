@@ -123,6 +123,8 @@ const kantor = 'left:50.59%;top:60.82%';
     }
   }
   figcaption {
+    /* sejajar kolom isi, tidak tertutup rel kiri */
+    padding-inline: max(0px, (100% - var(--container)) / 2);
     margin-top: 1rem;
     color: var(--color-text-inverse-muted);
     font-size: 0.8125rem;

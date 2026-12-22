@@ -193,7 +193,16 @@ const faktaTentang = [
      --kaki tinggi pita angka di bawah. Foto dan lapisan depan memakai kotak yang sama persis. */
   .hero {
     --kaki: 8.5rem;
-    --w: min(150svh, 118vw);
+    /* Truk menempati paling banyak sisa lebar setelah kolom teks, jadi tidak pernah menabrak tulisan */
+    --tepi: max(var(--gutter), (100vw - var(--container)) / 2);
+    --kolom: 33rem;
+    --w: min(
+      150svh,
+      118vw,
+      (100vw - var(--tepi) - var(--kolom)) / 0.54,
+      /* atap truk tetap di bawah baris pertama judul, juga di layar pendek */
+      (0.86 * max(100svh, 640px) - 14.5rem) / 0.415
+    );
     position: relative;
     display: grid;
     grid-template-rows: 1fr auto;
@@ -243,18 +252,19 @@ const faktaTentang = [
   }
   .hero h1 {
     /* Baris memendek ke bawah, mengikuti kemiringan atap truk */
-    font-size: min(var(--text-hero), 8.6svh);
+    font-size: min(var(--text-hero), 8.6svh, 5vw);
     line-height: 1;
     text-transform: uppercase;
   }
   .hero h1 span {
     display: block;
+    white-space: nowrap;
   }
   .hero h1 span:nth-child(n + 3) {
     color: var(--color-primary-hover);
   }
   .hero__lead {
-    max-width: min(38ch, 36vw);
+    max-width: min(38ch, var(--kolom) - 1.5rem);
     margin-top: clamp(1.1rem, 2.6svh, 1.9rem);
     color: var(--color-text-primary);
     font-size: var(--text-lead);
@@ -353,7 +363,9 @@ const faktaTentang = [
       @media (min-width: 901px), (min-width: 761px) and (orientation: landscape) {
         /* Judul tertinggal saat digulir dan lewat di belakang atap truk */
       .hero__isi {
-        animation: tertinggal linear both;
+        animation-name: tertinggal;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: scroll(root);
         animation-range: 0 75vh;
       }
@@ -364,7 +376,9 @@ const faktaTentang = [
       }
       .hero__lead,
       .hero__aksi {
-        animation: pudar linear both;
+        animation-name: pudar;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: scroll(root);
         animation-range: 10vh 42vh;
       }
@@ -514,6 +528,15 @@ const faktaTentang = [
     gap: clamp(1.5rem, 4vw, 3.5rem);
   }
 
+  @media (max-width: 1199px) {
+    .hero {
+      --kolom: 24.5rem;
+    }
+    .hero__aksi {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
   @media (max-width: 900px) {
     .tentang__grid,
     .kendala__grid {
@@ -546,7 +569,7 @@ const faktaTentang = [
     .hero {
       /* Urutan ponsel: teks → truk → tombol → angka. --kaki mencakup tombol dan angka. */
       --kaki: 17.75rem;
-      --w: 158vw;
+      --w: min(158vw, max(125svh, 104vw));
       min-height: 100svh;
     }
     .hero h1 {
@@ -554,6 +577,7 @@ const faktaTentang = [
     }
     .hero h1 span {
       display: inline;
+      white-space: normal;
     }
     .hero__isi {
       grid-template-rows: auto auto 1fr;

@@ -21,10 +21,13 @@ const href = urlWa(kontak.telepon, 'Halo SPT, saya ingin tanya soal sewa truk.')
     (entri) => {
       entri.forEach((e) => (e.isIntersecting ? sudahAda.add(e.target) : sudahAda.delete(e.target)));
       tombol.classList.toggle('wa-float--minggir', sudahAda.size > 0);
+      tombol.dataset.siap = '';
     },
     { threshold: 0.15 },
   );
-  document.querySelectorAll('main .btn-wa').forEach((el) => io.observe(el));
+  const lain = document.querySelectorAll('main .btn-wa');
+  lain.forEach((el) => io.observe(el));
+  if (!lain.length) tombol.dataset.siap = '';
 </script>
 
 <style>
@@ -41,6 +44,10 @@ const href = urlWa(kontak.telepon, 'Halo SPT, saya ingin tanya soal sewa truk.')
       transform 0.5s var(--ease),
       opacity 0.3s,
       visibility 0s;
+  }
+  /* Sebelum posisi tombol lain diketahui, jangan tampil sekejap di atas hero */
+  :global(.js) .wa-float:not([data-siap]) {
+    visibility: hidden;
   }
   .wa-float--minggir:not(:focus-visible) {
     opacity: 0;

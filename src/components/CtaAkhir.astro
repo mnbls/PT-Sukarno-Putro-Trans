@@ -86,7 +86,9 @@ const kontak = await getKontak();
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       .cta__foto img {
-        animation: geser-foto linear both;
+        animation-name: geser-foto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: view();
       }
     }

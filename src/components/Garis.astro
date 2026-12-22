@@ -39,7 +39,9 @@ const bilah = [
         view-timeline: --garis block;
       }
       span:not(:first-child) {
-        animation: luncur linear both;
+        animation-name: luncur;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: --garis;
         animation-range: entry 0% cover 62%;
       }
