@@ -6,6 +6,7 @@ node_modules/
 .env.production
 .dev.vars*
 .wrangler/
+.cloudflare/
 .impeccable/live/
 .impeccable/review/
 .DS_Store
@@ -17,3 +18,6 @@ PRODUCT.md
 .impeccable/
 
 .vercel
+
+# Database CMS lama di komputer ini (sebelum Cloudflare)
+.data/

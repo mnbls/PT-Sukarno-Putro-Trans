@@ -2,7 +2,6 @@
 // Form singkat minta penawaran. Tidak ada server: isian disusun jadi pesan WhatsApp,
 // dan pratinjau di kanan menampilkan persis pesan yang akan terkirim.
 import Ikon from './Ikon.astro';
-import { getArmada, getKontak } from '../lib/cms';
 import { nomorWa, pesanPenawaran } from '../lib/whatsapp';
 
 interface Props {
@@ -11,10 +10,10 @@ interface Props {
   judul?: 'h2' | 'h3';
 }
 const { id = 'penawaran', judul: Judul = 'h3' } = Astro.props;
-const [armada, kontak] = await Promise.all([getArmada(), getKontak()]);
+const { armada, kontak } = Astro.locals.situs;
 ---
 
-<form class="form" id={id} data-form-penawaran data-wa={nomorWa(kontak.telepon)} novalidate>
+<form class="form" id={id} data-form-penawaran data-wa={nomorWa(kontak.whatsapp)} data-sapa={kontak.singkatan} novalidate>
   <div class="form__isian">
   <div class="form__head">
     <Judul class="form__judul">Minta penawaran</Judul>
@@ -61,7 +60,7 @@ const [armada, kontak] = await Promise.all([getArmada(), getKontak()]);
 
   <div class="pratinjau" aria-hidden="true">
     <p class="pratinjau__kop"><Ikon nama="wa" /> Pratinjau pesan Anda</p>
-    <p class="gelembung" data-pratinjau>{pesanPenawaran({})}</p>
+    <p class="gelembung" data-pratinjau>{pesanPenawaran({}, kontak.singkatan)}</p>
   </div>
 </form>
 
@@ -89,7 +88,7 @@ const [armada, kontak] = await Promise.all([getArmada(), getKontak()]);
     const v = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value.trim();
     const susun = () => {
       const tanggal = v('tanggal') && new Date(v('tanggal') + 'T00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-      return pesanPenawaran({ truk: v('truk'), dari: v('dari'), tujuan: v('tujuan'), tanggal, muatan: v('muatan') });
+      return pesanPenawaran({ truk: v('truk'), dari: v('dari'), tujuan: v('tujuan'), tanggal, muatan: v('muatan') }, form.dataset.sapa);
     };
     const pratinjau = form.querySelector<HTMLElement>('[data-pratinjau]')!;
     const segarkan = () => {

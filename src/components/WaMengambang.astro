@@ -2,14 +2,13 @@
 // Tombol WhatsApp mengambang. Muncul setelah hero lewat, dan minggir selama form, ajakan akhir,
 // atau hero terlihat karena di sana sudah ada tombol WhatsApp. Tanpa JS selalu tampil.
 import Ikon from './Ikon.astro';
-import { getKontak } from '../lib/cms';
 import { urlWa } from '../lib/whatsapp';
 
-const kontak = await getKontak();
-const href = urlWa(kontak.telepon, 'Halo SPT, saya ingin tanya soal sewa truk.');
+const { kontak } = Astro.locals.situs;
+const href = urlWa(kontak.whatsapp, `Halo ${kontak.singkatan}, saya ingin tanya soal sewa truk.`);
 ---
 
-<a class="wa-float" data-wa-float href={href} target="_blank" rel="noopener" aria-label="Chat WhatsApp SPT (tab baru)">
+<a class="wa-float" data-wa-float href={href} target="_blank" rel="noopener" aria-label={`Chat WhatsApp ${kontak.singkatan} (tab baru)`}>
   <span class="wa-float__label" aria-hidden="true">Chat via WhatsApp</span>
   <span class="wa-float__btn"><Ikon nama="wa" /></span>
 </a>

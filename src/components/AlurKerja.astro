@@ -3,7 +3,6 @@
 // Layar lebar: section menempel dan jalan bergeser mendatar mengikuti gulir (CSS scroll-driven).
 // Ponsel, reduced-motion, atau browser tanpa dukungan: garis menurun biasa, isi sama.
 import Ikon from './Ikon.astro';
-import { foto } from '../content/foto';
 
 interface Props {
   id: string;
@@ -12,14 +11,18 @@ interface Props {
 }
 const { id, judul, pengantar } = Astro.props;
 
-const tahap = [
-  { gaya: 'pesan', judul: 'Order', isi: 'Hubungi admin lewat WhatsApp atau telepon. Sebutkan rute, muatan, dan tanggal. Harga dihitung dari kubikasi, tonase, rute, dan kebutuhan tol.' },
-  { gaya: 'foto', foto: foto.layanan, judul: 'Muat', isi: 'Sebelum berangkat Anda menerima data sopir dan truk. Ada foto saat truk tiba dan saat barang dimuat.' },
-  { gaya: 'lebar', foto: foto.profil, judul: 'Perjalanan', isi: 'Pantau posisi truk sendiri lewat link GPS yang berlaku 24 jam. Admin siaga kalau ada pertanyaan.' },
-  { gaya: 'foto', foto: foto.armada, judul: 'Bongkar', isi: 'Barang dibongkar di tujuan. Kalau ada kendala di jalan, kami laporkan terbuka, bukan setelah barang sampai.' },
-  { gaya: 'nota', judul: 'Tagihan', isi: 'Tagihan dikirim setelah pengiriman selesai, sesuai harga yang disepakati di awal.' },
-  { gaya: 'lunas', judul: 'Bayar', isi: 'Pembayaran menutup satu order. Truk siap untuk kiriman Anda berikutnya.' },
-] as const;
+const { isi, foto } = Astro.locals.situs;
+const alur = isi['layanan.alur'];
+// Bentuk gambar tiap tahap tetap; judul, isi, dan tiga fotonya dari CMS
+const gaya = [
+  { gaya: 'pesan' },
+  { gaya: 'foto', foto: foto(alur.fotoMuat) },
+  { gaya: 'lebar', foto: foto(alur.fotoJalan) },
+  { gaya: 'foto', foto: foto(alur.fotoBongkar) },
+  { gaya: 'nota' },
+  { gaya: 'lunas' },
+];
+const tahap = gaya.map((g, i) => ({ ...g, ...alur.tahap[i] }));
 ---
 
 <section class="alur" id="alur" aria-labelledby={id} data-nada="gelap" data-rel="Alur kerja">
@@ -34,7 +37,7 @@ const tahap = [
           tahap.map((t, i) => (
             <li class={`tahap tahap--${t.gaya}`}>
               <div class="tahap__visual" aria-hidden="true">
-                {'foto' in t && (
+                {t.foto && (
                   <img src={t.foto.src} srcset={t.foto.srcset} sizes="(max-width: 900px) 90vw, 46vw" alt="" width={t.foto.w} height={t.foto.h} loading="lazy" decoding="async" />
                 )}
                 {t.gaya === 'pesan' && (

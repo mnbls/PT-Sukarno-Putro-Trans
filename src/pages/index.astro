@@ -12,47 +12,42 @@ import CtaAkhir from '../components/CtaAkhir.astro';
 import PetaJangkauan from '../components/PetaJangkauan.astro';
 import Kendala from '../components/Kendala.astro';
 import Faq from '../components/Faq.astro';
-import { foto } from '../content/foto';
-import { getKontak } from '../lib/cms';
 import { urlWa } from '../lib/whatsapp';
+import { paragraf } from '../cms/server/situs';
 
-const kontak = await getKontak();
-// Angka besar di hero: skala usaha yang langsung terlihat di layar pertama
-const fakta = [
-  { angka: '2009', label: 'Usaha mulai berjalan' },
-  { angka: '±40', label: 'Truk siap jalan' },
-  { angka: '±50', label: 'Sopir bergiliran' },
-  { angka: '24 jam', label: 'Posisi truk terpantau' },
-];
-// Angka di bagian Tentang: bukti kerapian, beda dari angka hero
-const faktaTentang = [
-  { angka: '2017', label: 'Resmi berbadan PT' },
-  { angka: '±13.000', label: 'Km sekali servis rutin' },
-  { angka: '2020+', label: 'Tahun mayoritas unit' },
-];
+const { isi, kontak, foto } = Astro.locals.situs;
+const hero = isi['beranda.hero'];
+const fotoHero = foto(hero.foto);
+// Foto bawaan punya potongan badan truk yang ditumpuk di depan judul; foto lain tampil satu lapis
+const berlapis = fotoHero.src.startsWith('/foto/hero-truk');
+const depan = (s: string) => s.replaceAll('/foto/hero-truk-', '/foto/hero-truk-depan-');
+const barisJudul = hero.judul.split('\n').map((b) => b.trim().replace(/–(?=\S)/g, '–\u2060')).filter(Boolean).slice(0, 4);
+// Baris terpanjang yang muat di ukuran penuh: 23 huruf
+const pas = Math.min(1, 23 / Math.max(...barisJudul.map((b) => b.length)));
+const tentang = isi['beranda.tentang'];
+const fotoTentang = foto(tentang.foto);
+const kendala = isi['beranda.kendala'];
+const fotoKendala = foto(kendala.foto);
 ---
 
 <BaseLayout
-  title="Sewa Truk Charter untuk Pabrik, Jawa–Bali | Sukarno Putro Trans"
-  description="Sewa truk charter dengan sopir dan BBM untuk pabrik di Jawa–Bali. Data sopir dikirim sebelum berangkat, posisi truk dipantau 24 jam. Kantor di Sukoharjo."
+  title={isi['beranda.google'].judul}
+  description={isi['beranda.google'].deskripsi}
   heroTerang
 >
   <!-- Hero: langit → judul → badan truk → angka. Badan truk ditumpuk di depan judul. -->
-  <section class="hero" data-nada="terang">
+  <section class:list={['hero', { 'hero--lain': !berlapis }]} data-nada="terang" style={pas < 1 ? `--pas:${pas.toFixed(3)}` : undefined}>
     <div class="hero__adegan">
-      <img class="hero__foto" src={foto.hero.src} srcset={foto.hero.srcset} sizes="(max-width: 760px) 200vw, 100vw" alt="" width={foto.hero.w} height={foto.hero.h} fetchpriority="high" />
-      <img class="hero__foto hero__foto--depan" src={foto.hero.srcDepan} srcset={foto.hero.srcsetDepan} sizes="(max-width: 760px) 200vw, 100vw" alt="" width={foto.hero.w} height={foto.hero.h} />
+      <img class="hero__foto" src={fotoHero.src} srcset={fotoHero.srcset} sizes="(max-width: 760px) 200vw, 100vw" alt="" width={fotoHero.w} height={fotoHero.h} fetchpriority="high" />
+      {berlapis && <img class="hero__foto hero__foto--depan" src={depan(fotoHero.src)} srcset={depan(fotoHero.srcset)} sizes="(max-width: 760px) 200vw, 100vw" alt="" width={fotoHero.w} height={fotoHero.h} />}
     </div>
     <div class="container hero__isi">
       <h1>
-        <span>Sewa truk charter untuk </span><span>pabrik Jawa–&#8288;Bali, </span><span>pasti dan </span><span>terpantau.</span>
+        {barisJudul.map((b) => <Fragment><span>{b} </span></Fragment>)}
       </h1>
-      <p class="hero__lead">
-        Satu truk utuh untuk kiriman Anda, lengkap dengan sopir dan BBM. Data sopir dikirim sebelum berangkat, posisi
-        truk bisa dipantau 24 jam.
-      </p>
+      <p class="hero__lead">{hero.deskripsi}</p>
       <div class="hero__aksi">
-        <a class="btn btn-wa" href={urlWa(kontak.telepon, 'Halo SPT, saya ingin minta penawaran sewa truk.')} target="_blank" rel="noopener">
+        <a class="btn btn-wa" href={urlWa(kontak.whatsapp, `Halo ${kontak.singkatan}, saya ingin minta penawaran sewa truk.`)} target="_blank" rel="noopener">
           <Ikon nama="wa" /> Minta penawaran via WhatsApp
         </a>
         <a class="btn btn-outline" href="#armada">Lihat pilihan truk</a>
@@ -60,9 +55,9 @@ const faktaTentang = [
     </div>
     <div class="hero__bawah">
       <div class="container">
-        <p>PT. Sukarno Putro Trans · Sukoharjo</p>
+        <p>{hero.catatan}</p>
         <dl class="hero__fakta">
-          {fakta.map((f) => (
+          {isi['beranda.angka'].daftar.map((f) => (
             <div>
               <dt>{f.label}</dt>
               <dd data-hitung={f.angka.startsWith('±') ? '' : undefined}>{f.angka}</dd>
@@ -77,23 +72,15 @@ const faktaTentang = [
   <!-- Tentang: foto menjulur ke section gelap di bawahnya -->
   <section class="tentang" id="tentang" aria-labelledby="tentang-judul" data-nada="terang" data-rel="Tentang kami">
     <div class="container">
-      <h2 id="tentang-judul" data-reveal>Usaha keluarga dari Sukoharjo yang tumbuh bersama pabrik.</h2>
+      <h2 id="tentang-judul" data-reveal>{tentang.judul}</h2>
       <div class="tentang__grid">
         <figure class="tentang__visual" data-bilah>
-          <img src={foto.tentang.src} srcset={foto.tentang.srcset} sizes="(max-width: 900px) 100vw, 55vw" alt={foto.tentang.alt} width={foto.tentang.w} height={foto.tentang.h} loading="lazy" decoding="async" />
+          <img src={fotoTentang.src} srcset={fotoTentang.srcset} sizes="(max-width: 900px) 100vw, 55vw" alt={fotoTentang.alt} width={fotoTentang.w} height={fotoTentang.h} loading="lazy" decoding="async" />
         </figure>
         <div class="tentang__teks" data-reveal>
-          <p>
-            Sukarno Putro Trans dirintis sejak 2009 dan resmi menjadi PT pada 27 November 2017. Kami fokus pada satu
-            layanan: charter truk penuh untuk satu klien setiap kali jalan, lengkap dengan sopir dan BBM. Tidak ada
-            barang campuran, tidak ada muatan titipan.
-          </p>
-          <p>
-            Klien kami pabrik yang mengirim hasil produksi antarkota. Yang mereka butuhkan adalah harga bersaing dan
-            jadwal yang pasti, jadi setiap pengiriman kami buat terbuka dari muat sampai bongkar.
-          </p>
+          {paragraf(tentang.isi).map((p) => <p>{p}</p>)}
           <dl class="tentang__fakta">
-            {faktaTentang.map((f) => (
+            {tentang.angka.map((f) => (
               <div>
                 <dt>{f.label}</dt>
                 <dd data-hitung={f.angka.startsWith('±') ? '' : undefined}>{f.angka}</dd>
@@ -111,8 +98,8 @@ const faktaTentang = [
     <section class="jangkauan" id="jangkauan" aria-labelledby="jangkauan-judul" data-nada="gelap" data-rel="Jangkauan">
       <div class="container">
         <div class="section-head" data-reveal>
-          <h2 id="jangkauan-judul">Satu kantor di Sukoharjo, rute ke seluruh Jawa dan Bali.</h2>
-          <p>Satu truk berangkat khusus untuk kiriman Anda, ke tujuan Anda di Jawa dan Bali. Jarak dan kebutuhan tol sudah dihitung di harga sejak awal.</p>
+          <h2 id="jangkauan-judul">{isi['beranda.jangkauan'].judul}</h2>
+          <p>{isi['beranda.jangkauan'].deskripsi}</p>
         </div>
       </div>
       <div class="jangkauan__peta" data-reveal>
@@ -122,7 +109,7 @@ const faktaTentang = [
 
     <section class="bukti-wrap" id="bukti" aria-labelledby="bukti-judul" data-nada="gelap" data-rel="Di setiap pengiriman">
       <div class="container">
-        <h2 id="bukti-judul" data-reveal>Anda tahu siapa sopirnya dan di mana truk Anda sekarang.</h2>
+        <h2 id="bukti-judul" data-reveal>{isi['beranda.bukti'].judul}</h2>
         <BuktiPengiriman />
       </div>
     </section>
@@ -133,8 +120,8 @@ const faktaTentang = [
   <section class="armada-wrap" id="armada" aria-labelledby="armada-judul" data-nada="terang" data-rel="Armada kami">
     <div class="container">
       <div class="section-head" data-reveal>
-        <h2 id="armada-judul">Dari pikap 1 ton sampai wingbox 18 ton.</h2>
-        <p>Sekitar 40 truk, mayoritas keluaran 2020 ke atas dan diservis tiap ±13.000 km. Muatan selalu sesuai batas, jadi aman di jembatan timbang.</p>
+        <h2 id="armada-judul">{isi['beranda.armada'].judul}</h2>
+        <p>{isi['beranda.armada'].deskripsi}</p>
       </div>
       <ArmadaKatalog form="#penawaran" />
       <p class="armada__lagi"><a class="btn btn-outline" href="/armada/">Detail semua armada <Ikon nama="panah" /></a></p>
@@ -143,20 +130,16 @@ const faktaTentang = [
   <Garis dari="var(--color-bg-subtle)" ke="var(--color-primary)" />
 
   <!-- Alur kerja -->
-  <AlurKerja
-    id="alur-judul"
-    judul="Enam tahap, tanpa ada yang ditutupi."
-    pengantar="Setiap tahap punya bukti yang bisa Anda pegang, dari order pertama sampai tagihan lunas."
-  />
+  <AlurKerja id="alur-judul" judul={isi['beranda.alur'].judul} pengantar={isi['beranda.alur'].deskripsi} />
 
   <!-- Kalau ada kendala: foto naik menimpa bidang merah -->
   <section class="kendala" id="kendala" aria-labelledby="kendala-judul" data-nada="terang" data-rel="Kalau ada kendala">
     <div class="container kendala__grid">
       <div class="kendala__foto" data-bilah>
-        <img src={foto.kontak.src} srcset={foto.kontak.srcset} sizes="(max-width: 900px) 100vw, 45vw" alt={foto.kontak.alt} width={foto.kontak.w} height={foto.kontak.h} loading="lazy" decoding="async" />
+        <img src={fotoKendala.src} srcset={fotoKendala.srcset} sizes="(max-width: 900px) 100vw, 45vw" alt={fotoKendala.alt} width={fotoKendala.w} height={fotoKendala.h} loading="lazy" decoding="async" />
       </div>
       <div class="kendala__teks">
-        <h2 id="kendala-judul" data-reveal>Masalah di jalan dibereskan, bukan disembunyikan.</h2>
+        <h2 id="kendala-judul" data-reveal>{kendala.judul}</h2>
         <Kendala />
       </div>
     </div>
@@ -173,8 +156,8 @@ const faktaTentang = [
   <section class="penawaran-wrap" id="minta-penawaran" aria-labelledby="penawaran-judul" data-nada="terang" data-rel="Minta penawaran">
     <div class="container">
       <div class="section-head" data-reveal>
-        <h2 id="penawaran-judul">Tulis rutenya, kami hitungkan.</h2>
-        <p>Harga dihitung dari kubikasi, tonase, rute, dan kebutuhan tol. Lebih suka datang langsung? Kantor kami di Wirun, Mojolaban.</p>
+        <h2 id="penawaran-judul">{isi['beranda.penawaran'].judul}</h2>
+        <p>{isi['beranda.penawaran'].deskripsi}</p>
       </div>
       <div class="penawaran">
         <FormPenawaran />
@@ -243,6 +226,21 @@ const faktaTentang = [
     z-index: 2;
     mask: linear-gradient(90deg, transparent 6%, #000 9%);
   }
+  /* Foto selain foto bawaan: memenuhi layar, diterangkan di sisi tulisan supaya teks gelap terbaca */
+  .hero--lain .hero__foto {
+    inset: 0 0 var(--kaki);
+    width: 100%;
+    height: calc(100% - var(--kaki));
+    margin: 0;
+    object-fit: cover;
+    mask: none;
+  }
+  .hero--lain .hero__adegan::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 var(--kaki);
+    background: linear-gradient(90deg, rgb(236 238 240 / 0.94) 20%, rgb(236 238 240 / 0.78) 46%, transparent 78%);
+  }
   .hero__isi {
     position: relative;
     z-index: 1;
@@ -252,7 +250,7 @@ const faktaTentang = [
   }
   .hero h1 {
     /* Baris memendek ke bawah, mengikuti kemiringan atap truk */
-    font-size: min(var(--text-hero), 8.6svh, 5vw);
+    font-size: calc(min(var(--text-hero), 8.6svh, 5vw) * var(--pas, 1));
     line-height: 1;
     text-transform: uppercase;
   }
@@ -586,6 +584,9 @@ const faktaTentang = [
       right: 50%;
       margin-right: calc(var(--w) * -0.49);
       mask: linear-gradient(180deg, transparent, #000 22% 80%, transparent 98%);
+    }
+    .hero--lain .hero__adegan::after {
+      background: linear-gradient(180deg, rgb(236 238 240 / 0.94) 42%, transparent 78%);
     }
     .hero__lead {
       max-width: 38ch;

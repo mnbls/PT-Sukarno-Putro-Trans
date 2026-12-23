@@ -4,19 +4,13 @@ import HeroHalaman from '../components/HeroHalaman.astro';
 import FormPenawaran from '../components/FormPenawaran.astro';
 import KantorPeta from '../components/KantorPeta.astro';
 import Garis from '../components/Garis.astro';
-import { foto } from '../content/foto';
+
+const { isi, foto } = Astro.locals.situs;
+const hero = isi['kontak.hero'];
 ---
 
-<BaseLayout
-  title="Kontak dan Minta Penawaran"
-  description="Minta penawaran sewa truk charter lewat WhatsApp, atau datang ke kantor PT. Sukarno Putro Trans di Jl. Pramuka No.83, Wirun, Mojolaban, Sukoharjo."
->
-  <HeroHalaman
-    eyebrow="Kontak"
-    judul="Minta penawaran, atau mampir ke kantor."
-    pengantar="Isi form singkat di bawah, pesannya langsung tersusun di WhatsApp. Order dan pemantauan dilayani 24 jam."
-    foto={foto.kontak}
-  />
+<BaseLayout title={isi['kontak.google'].judul} description={isi['kontak.google'].deskripsi}>
+  <HeroHalaman eyebrow="Kontak" judul={hero.judul} pengantar={hero.deskripsi} foto={foto(hero.foto)} />
 
   <Garis dari="var(--color-surface-dark)" ke="var(--color-bg-subtle)" />
   <section class="kontak-wrap" data-nada="terang">

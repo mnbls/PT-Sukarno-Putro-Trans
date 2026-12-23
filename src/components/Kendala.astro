@@ -1,10 +1,6 @@
 ---
-// Tiga langkah saat ada kendala, tersambung satu garis: truk pengganti → berita acara → ganti rugi.
-const langkah = [
-  { judul: 'Truk pengganti', isi: 'Kalau truk mogok dan barang mendesak, kami kirim truk susulan atau minta bantuan rekanan ekspedisi terdekat.' },
-  { judul: 'Berita acara dua pihak', isi: 'Setiap kejadian di jalan dicatat dalam berita acara yang ditandatangani SPT dan klien.' },
-  { judul: 'Ganti rugi yang jelas', isi: 'Setelah berita acara disepakati, ganti rugi dibayarkan sesuai isinya.' },
-];
+// Langkah saat ada kendala, tersambung satu garis. Isinya dari menu Layanan di CMS.
+const { langkah } = Astro.locals.situs.isi['layanan.kendala'];
 ---
 
 <ol class="langkah" role="list">

@@ -1,46 +1,13 @@
 ---
-// Pertanyaan yang biasa ditanyakan calon klien pabrik. Semua jawaban diambil dari wawancara
-// (docs/data-perusahaan.md); jangan tambah janji yang belum dijalankan perusahaan.
+// Pertanyaan yang biasa ditanyakan calon klien pabrik. Isinya dari menu Beranda di CMS.
 import Ikon from './Ikon.astro';
-import { getKontak } from '../lib/cms';
 import { urlWa } from '../lib/whatsapp';
+import { paragraf } from '../cms/server/situs';
 
-const kontak = await getKontak();
-
-const tanya = [
-  {
-    q: 'Bagaimana harga sewa truk dihitung?',
-    a: 'Harga dihitung dari kubikasi, tonase, rute, dan kebutuhan tol. Kirim rute dan perkiraan muatan lewat WhatsApp, admin membalas dengan pilihan truk dan harganya.',
-  },
-  {
-    q: 'Apakah harga sudah termasuk sopir dan BBM?',
-    a: 'Ya. Setiap sewa adalah satu truk utuh lengkap dengan sopir dan BBM.',
-  },
-  {
-    q: 'Bisakah barang saya digabung dengan muatan lain supaya lebih murah?',
-    a: 'Tidak. SPT hanya melayani charter penuh: satu truk untuk satu klien setiap kali jalan, tanpa barang campuran atau titipan. Untuk kiriman kecil, ada pikap Bingfeng berkapasitas 1–1,5 ton.',
-  },
-  {
-    q: 'Ke mana saja truk SPT bisa jalan?',
-    a: 'Ke tujuan di seluruh Jawa dan Bali. Truk berangkat dari Sukoharjo, Jawa Tengah.',
-  },
-  {
-    q: 'Bagaimana saya tahu truk dan barang saya aman?',
-    a: 'Sebelum berangkat Anda menerima nomor polisi, KTP, SIM, STNK, dan nomor telepon sopir. Ada foto saat truk tiba dan saat barang dimuat, dan posisi truk bisa Anda pantau sendiri lewat link GPS yang berlaku 24 jam.',
-  },
-  {
-    q: 'Apa yang terjadi kalau truk mogok atau ada kecelakaan?',
-    a: 'Kalau barang mendesak, SPT mengirim truk susulan atau minta bantuan rekanan ekspedisi terdekat. Setiap kejadian dicatat dalam berita acara yang ditandatangani dua pihak, lalu ganti rugi dibayarkan sesuai isinya.',
-  },
-  {
-    q: 'Kapan pembayaran dilakukan?',
-    a: 'Tagihan dikirim setelah pengiriman selesai, sesuai harga yang disepakati di awal. Pembayaran menutup satu order.',
-  },
-  {
-    q: 'Bolehkah saya datang langsung ke kantor?',
-    a: `Boleh. Kantor ada di ${kontak.alamat}, ${kontak.kota}. ${kontak.jamKantor}`,
-  },
-];
+const { isi, kontak } = Astro.locals.situs;
+const faq = isi['beranda.faq'];
+const lengkapi = (s: string) => s.replaceAll('{alamat}', `${kontak.alamat}, ${kontak.kota}`).replaceAll('{jam kantor}', kontak.jamKantor);
+const tanya = faq.daftar.map((t) => ({ q: t.tanya, a: lengkapi(t.jawab) }));
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -51,9 +18,9 @@ const jsonLd = {
 
 <div class="faq">
   <div class="faq__kepala" data-reveal>
-    <h2 id="faq-judul">Yang sering ditanyakan pabrik sebelum order.</h2>
-    <p>Belum menemukan jawabannya? Admin kami membalas lewat WhatsApp, termasuk di luar jam kantor.</p>
-    <a class="btn btn-wa" href={urlWa(kontak.telepon, 'Halo SPT, saya mau bertanya soal sewa truk.')} target="_blank" rel="noopener">
+    <h2 id="faq-judul">{faq.judul}</h2>
+    <p>{faq.deskripsi}</p>
+    <a class="btn btn-wa" href={urlWa(kontak.whatsapp, `Halo ${kontak.singkatan}, saya mau bertanya soal sewa truk.`)} target="_blank" rel="noopener">
       <Ikon nama="wa" /> Tanya lewat WhatsApp
     </a>
   </div>
@@ -66,14 +33,14 @@ const jsonLd = {
             <span>{t.q}</span>
             <Ikon nama="plus" />
           </summary>
-          <p>{t.a}</p>
+          {paragraf(t.a).map((p) => <p>{p}</p>)}
         </details>
       ))
     }
   </div>
 </div>
 
-<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
 
 <style>
   .faq {

@@ -6,29 +6,22 @@ import Garis from '../components/Garis.astro';
 import RelRute from '../components/RelRute.astro';
 import FormPenawaran from '../components/FormPenawaran.astro';
 import CtaAkhir from '../components/CtaAkhir.astro';
-import { foto } from '../content/foto';
-import { getArmada } from '../lib/cms';
 
-const armada = await getArmada();
+const { isi, armada, foto } = Astro.locals.situs;
+const hero = isi['armada.hero'];
+const bilangan = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh'];
+const jumlah = bilangan[armada.length] ?? armada.length;
 ---
 
-<BaseLayout
-  title="Armada Truk: CDD, Fuso, Wingbox Tronton"
-  description="Enam jenis truk charter dengan sopir dan BBM: Bingfeng, CDD 18–25 m³, Fuso 35–46 m³, sampai Wingbox Tronton 50 m³ / 18 ton. Pilih sesuai muatan Anda."
->
-  <HeroHalaman
-    eyebrow="Armada"
-    judul="Pilih truk sesuai muatan Anda."
-    pengantar="Sekitar 40 truk dari pikap Bingfeng sampai Wingbox Tronton 18 ton. Setiap unit disewa utuh untuk satu klien, lengkap dengan sopir dan BBM."
-    foto={foto.armada}
-  />
+<BaseLayout title={isi['armada.google'].judul} description={isi['armada.google'].deskripsi}>
+  <HeroHalaman eyebrow="Armada" judul={hero.judul} pengantar={hero.deskripsi} foto={foto(hero.foto)} />
 
   <Garis dari="var(--color-surface-dark)" ke="var(--color-bg-subtle)" />
-  <section class="jenis" id="jenis" aria-labelledby="armada-judul" data-nada="terang" data-rel="Enam jenis truk">
+  <section class="jenis" id="jenis" aria-labelledby="armada-judul" data-nada="terang" data-rel={`${jumlah} jenis truk`}>
     <div class="container">
       <div class="section-head">
-        <h2 id="armada-judul">Dari pikap sampai wingbox tiga sumbu.</h2>
-        <p>Klik “Minta penawaran” pada truk yang Anda incar. Jenis truknya langsung terisi di form.</p>
+        <h2 id="armada-judul">{isi['armada.katalog'].judul}</h2>
+        <p>{isi['armada.katalog'].deskripsi}</p>
       </div>
       <ArmadaKatalog form="#penawaran" />
     </div>
@@ -37,7 +30,7 @@ const armada = await getArmada();
   <section class="section" id="spesifikasi" aria-labelledby="spek-judul" data-nada="terang" data-rel="Ringkasan spesifikasi">
     <div class="container">
       <div class="section-head">
-        <h2 id="spek-judul">Volume dan kapasitas per jenis.</h2>
+        <h2 id="spek-judul">{isi['armada.spesifikasi'].judul}</h2>
       </div>
       <div class="tabel-wrap" tabindex="0" role="region" aria-labelledby="spek-judul">
         <table>
@@ -56,14 +49,14 @@ const armada = await getArmada();
           </tbody>
         </table>
       </div>
-      <p class="catatan">Semua unit diservis rutin tiap ±13.000 km. Unit Euro 4 diservis di bengkel resmi. Muatan tidak melebihi batas tiap jenis.</p>
+      {isi['armada.spesifikasi'].catatan && <p class="catatan">{isi['armada.spesifikasi'].catatan}</p>}
     </div>
   </section>
 
   <section class="tawar" id="minta-penawaran" aria-labelledby="penawaran-judul" data-nada="terang" data-rel="Belum yakin truk mana?">
     <div class="container">
       <div class="section-head">
-        <h2 id="penawaran-judul">Tulis muatan dan rutenya, admin pilihkan yang paling hemat.</h2>
+        <h2 id="penawaran-judul">{isi['armada.penawaran'].judul}</h2>
       </div>
       <FormPenawaran />
     </div>

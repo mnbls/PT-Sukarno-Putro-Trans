@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { artikelTerkait, cocok, menitBaca, normalkan, rapikanIsi, lepasTautanMati, tanggalIndonesia } from './artikel-util.ts';
+import { artikelTerkait, cocok, menitBaca, normalkan, rapikanIsi, idJudul, lepasTautanMati, tanggalIndonesia } from './artikel-util.ts';
 
 test('pencarian mengabaikan huruf besar, tanda baca, dan urutan kata', () => {
   const indeks = normalkan('Mengenal Perbedaan CDD Standar dan CDD Long 25 m³ Armada & Kendaraan');
@@ -18,9 +18,10 @@ test('artikel terkait: kategori sama, lalu kata kunci, tanpa dirinya sendiri', (
   assert.deepEqual(artikelTerkait(semua[0], semua, 3).map((s) => s.slug), ['sama', 'kunci', 'lain']);
 });
 
-test('gambar pendukung masuk ke penanda, sisanya di akhir', () => {
-  assert.equal(rapikanIsi('<p>a</p><!-- gambar 1 --><p>b</p>', ['[1]', '[2]']), '<p>a</p>[1]<p>b</p>[2]');
-  assert.equal(rapikanIsi('<!-- gambar 9 -->'), '');
+test('subjudul mendapat id unik dan masuk daftar isi', () => {
+  const { html, judul } = idJudul('<h2>Muat & bongkar</h2><h3>Kecil</h3><h2>Muat &amp; <em>bongkar</em></h2><h2></h2>');
+  assert.equal(html, '<h2 id="muat-bongkar">Muat & bongkar</h2><h3 id="kecil">Kecil</h3><h2 id="muat-bongkar-2">Muat &amp; <em>bongkar</em></h2>');
+  assert.deepEqual(judul.map((j) => j.teks), ['Muat & bongkar', 'Muat & bongkar']);
 });
 
 test('hanya tautan keluar yang membuka tab baru', () => {

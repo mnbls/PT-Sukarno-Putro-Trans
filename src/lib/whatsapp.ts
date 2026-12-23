@@ -18,9 +18,9 @@ export interface Permintaan {
 }
 
 /** Pesan permintaan penawaran; baris kosong dilewati */
-export function pesanPenawaran(p: Permintaan): string {
+export function pesanPenawaran(p: Permintaan, sapa = 'SPT'): string {
   const baris = [
-    'Halo SPT, saya ingin minta penawaran sewa truk.',
+    `Halo ${sapa}, saya ingin minta penawaran sewa truk.`,
     p.truk && `Jenis truk: ${p.truk}`,
     p.dari && `Muat dari: ${p.dari}`,
     p.tujuan && `Tujuan: ${p.tujuan}`,

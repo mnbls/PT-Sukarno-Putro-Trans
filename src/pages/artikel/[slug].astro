@@ -2,21 +2,15 @@
 // Halaman baca artikel.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Ikon from '../../components/Ikon.astro';
-import { getArtikel, type Artikel } from '../../lib/artikel';
 import { artikelTerkait, tanggalIndonesia } from '../../lib/artikel-util';
-import { getKontak } from '../../lib/cms';
 import { urlWa } from '../../lib/whatsapp';
 
-export async function getStaticPaths() {
-  const semua = await getArtikel();
-  return semua.map((artikel) => ({ params: { slug: artikel.slug }, props: { artikel, terkait: artikelTerkait(artikel, semua) } }));
-}
-interface Props {
-  artikel: Artikel;
-  terkait: Artikel[];
-}
-const { artikel: a, terkait } = Astro.props;
-const kontak = await getKontak();
+const { isi, kontak, artikel, foto } = Astro.locals.situs;
+const semua = await artikel();
+const a = semua.find((x) => x.slug === Astro.params.slug);
+if (!a) return Astro.rewrite('/404');
+const terkait = artikelTerkait(a, semua);
+const ikon = foto(isi['pengaturan.identitas'].ikon).ikon ?? '/icon-512.png';
 const situs = Astro.site!.href.replace(/\/$/, '');
 const alamat = situs + a.url;
 const iso = (t: Date) => t.toISOString().slice(0, 10);
@@ -27,15 +21,15 @@ const skema = [
     '@type': 'Article',
     headline: a.judul,
     description: a.seo.deskripsi,
-    image: [situs + a.seo.ogGambar],
+    image: [situs + (a.seo.ogGambar ?? a.gambar.src)],
     datePublished: iso(a.tanggal),
     dateModified: iso(a.diperbarui ?? a.tanggal),
     articleSection: a.namaKategori,
     keywords: a.kataKunci.join(', '),
     inLanguage: 'id',
-    mainEntityOfPage: a.seo.kanonis ?? alamat,
+    mainEntityOfPage: alamat,
     author: { '@type': 'Organization', name: a.penulis, url: `${situs}/profil/` },
-    publisher: { '@type': 'Organization', name: kontak.namaPerusahaan, logo: { '@type': 'ImageObject', url: `${situs}/icon-512.png` } },
+    publisher: { '@type': 'Organization', name: kontak.namaPerusahaan, logo: { '@type': 'ImageObject', url: situs + ikon } },
   },
   {
     '@context': 'https://schema.org',
@@ -54,13 +48,9 @@ const skema = [
   description={a.seo.deskripsi}
   heroTerang
   tipe="article"
-  ogJudul={a.seo.ogJudul}
-  ogDeskripsi={a.seo.ogDeskripsi}
-  ogGambar={{ src: a.seo.ogGambar, alt: a.gambar.alt }}
-  kanonis={a.seo.kanonis}
+  ogGambar={{ src: a.seo.ogGambar ?? a.gambar.src, alt: a.gambar.alt }}
   terbit={a.tanggal}
   diperbarui={a.diperbarui}
-  tanpaIndeks={a.draf}
   skema={skema}
 >
   <article>
@@ -73,19 +63,6 @@ const skema = [
             <li aria-current="page">{a.judul}</li>
           </ol>
         </nav>
-        {
-          a.draf && (
-            <aside class="draf" aria-label="Catatan draf">
-              <p><strong>Draf, belum terbit.</strong> Halaman ini hanya terlihat saat peninjauan.</p>
-              {a.tinjauan.length > 0 && (
-                <>
-                  <p>Perlu dikonfirmasi perusahaan:</p>
-                  <ul>{a.tinjauan.map((t) => <li>{t}</li>)}</ul>
-                </>
-              )}
-            </aside>
-          )
-        }
         <h1>{a.judul}</h1>
         <p class="kepala__lead">{a.ringkasan}</p>
         <p class="kepala__meta">
@@ -105,7 +82,7 @@ const skema = [
         {
           (a.gambar.keterangan || a.gambar.kredit) && (
             <figcaption>
-              {a.gambar.keterangan} {a.gambar.kredit && <a href={a.gambar.kredit.url} target="_blank" rel="noopener">{a.gambar.kredit.teks}</a>}
+              {a.gambar.keterangan} {a.gambar.kredit && (a.gambar.kredit.url ? <a href={a.gambar.kredit.url} target="_blank" rel="noopener">{a.gambar.kredit.teks}</a> : a.gambar.kredit.teks)}
             </figcaption>
           )
         }
@@ -153,12 +130,12 @@ const skema = [
 
   <section class="ajakan" aria-labelledby="ajakan-judul">
     <div class="container">
-      <h2 id="ajakan-judul">Memerlukan layanan pengiriman barang untuk kebutuhan bisnis Anda?</h2>
+      <h2 id="ajakan-judul">{isi['artikel.ajakan'].judul}</h2>
       <div>
-        <p>Ceritakan rute dan muatannya. Admin membalas dengan pilihan truk dan harga.</p>
+        <p>{isi['artikel.ajakan'].deskripsi}</p>
         <div class="ajakan__aksi">
           <a class="btn btn-primary" href="/kontak/">Hubungi Kami</a>
-          <a class="btn btn-wa" href={urlWa(kontak.telepon, `Halo SPT, saya habis membaca artikel "${a.judul}" dan ingin bertanya soal sewa truk.`)} target="_blank" rel="noopener">
+          <a class="btn btn-wa" href={urlWa(kontak.whatsapp, `Halo ${kontak.singkatan}, saya habis membaca artikel "${a.judul}" dan ingin bertanya soal sewa truk.`)} target="_blank" rel="noopener">
             <Ikon nama="wa" /> WhatsApp
           </a>
         </div>
@@ -209,20 +186,6 @@ const skema = [
     color: var(--color-text-primary);
     font-weight: 600;
     text-overflow: ellipsis;
-  }
-  .draf {
-    max-width: 62rem;
-    margin-bottom: 2rem;
-    padding: 1rem 1.25rem;
-    border: 1px solid var(--color-text-primary);
-    border-radius: var(--radius-md);
-    background: #fff;
-    color: var(--color-text-primary);
-    font-size: 0.9375rem;
-  }
-  .draf ul {
-    margin: 0.25rem 0 0;
-    padding-left: 1.2rem;
   }
   h1 {
     max-width: 20ch;

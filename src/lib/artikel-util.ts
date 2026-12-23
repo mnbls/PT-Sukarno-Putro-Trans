@@ -46,27 +46,39 @@ export function tanggalIndonesia(t: Date): string {
   return t.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
-/**
- * Merapikan HTML hasil Markdown (kelak: hasil CMS) untuk halaman baca:
- * gambar pendukung masuk ke penandanya (sisanya di akhir), tabel bisa digeser di HP,
- * dan tautan keluar tidak membawa akses ke tab asal.
- */
 /** Tautan ke artikel yang belum terbit dijadikan teks biasa, supaya tidak ada tautan rusak. */
 export function lepasTautanMati(html: string, slugTerbit: Set<string>): string {
   return html.replace(/<a href="\/artikel\/([^/"?#]+)\/?[^"]*"[^>]*>(.*?)<\/a>/gs, (utuh, slug, teks) => (slugTerbit.has(slug) ? utuh : teks));
 }
 
-export function rapikanIsi(html: string, gambar: string[] = []): string {
-  const terpakai = new Set<number>();
-  const isi = html
-    .replace(/<!--\s*gambar (\d+)\s*-->/g, (_, n) => {
-      const i = Number(n) - 1;
-      if (!gambar[i] || terpakai.has(i)) return '';
-      terpakai.add(i);
-      return gambar[i];
-    })
+/** Beri id pada setiap subjudul, dan kumpulkan yang tingkat dua untuk daftar isi */
+export function idJudul(html: string): { html: string; judul: { id: string; teks: string }[] } {
+  const judul: { id: string; teks: string }[] = [];
+  const dipakai = new Set<string>();
+  const hasil = html.replace(/<h([23])[^>]*>(.*?)<\/h\1>/gs, (_, tingkat, isi: string) => {
+    const teks = isi.replace(/<[^>]+>/g, '').trim();
+    if (!teks) return '';
+    const dasar = normalkan(teks.replace(/&[a-z]+;|&#\d+;/g, ' ')).replace(/ /g, '-') || 'bagian';
+    let id = dasar;
+    for (let n = 2; dipakai.has(id); n++) id = `${dasar}-${n}`;
+    dipakai.add(id);
+    if (tingkat === '2') judul.push({ id, teks: teks.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>') });
+    return `<h${tingkat} id="${id}">${isi}</h${tingkat}>`;
+  });
+  return { html: hasil, judul };
+}
+
+/** Tabel bisa digeser di HP, dan tautan keluar membuka tab baru tanpa membawa akses ke tab asal */
+export function rapikanIsi(html: string): string {
+  return html
     .replace(/<table>/g, '<div class="tabel" tabindex="0" role="region" aria-label="Tabel"><table>')
     .replace(/<\/table>/g, '</table></div>')
     .replace(/<a href="(https?:\/\/[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener"');
-  return isi + gambar.filter((_, i) => !terpakai.has(i)).join('');
 }
+
+/** Artikel pilihan admin; kalau tidak ada, yang terbaru */
+export const pilihUnggulan = <T extends { unggulan: boolean }>(semua: T[]): T | undefined => semua.find((a) => a.unggulan) ?? semua[0];
+
+/** Kategori yang punya artikel, urut seperti di dashboard */
+export const kategoriTerisi = (semua: { kategori: string }[], daftar: { id: string; nama: string }[]) =>
+  daftar.map((k) => ({ id: k.id, nama: k.nama, jumlah: semua.filter((a) => a.kategori === k.id).length })).filter((k) => k.jumlah > 0);

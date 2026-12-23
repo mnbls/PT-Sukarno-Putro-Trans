@@ -1,13 +1,14 @@
 ---
 // Navbar: transparan di atas hero, berubah putih saat digulir. Garis merah di tepi bawah = posisi baca.
 import Ikon from './Ikon.astro';
-import { getKontak } from '../lib/cms';
 
 interface Props {
   terang?: boolean;
 }
 const { terang = false } = Astro.props;
-const kontak = await getKontak();
+const { isi, kontak, foto } = Astro.locals.situs;
+const logo = foto(isi['pengaturan.identitas'].logo);
+const logoTerang = foto(isi['pengaturan.identitas'].logoTerang);
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const menu = [
   { href: '/', label: 'Beranda' },
@@ -27,8 +28,8 @@ const aktif = (href: string) => {
 <header class:list={["navbar", { "navbar--terang": terang }]} id="navbar">
   <div class="container navbar__inner">
     <a class="logo" href="/" aria-label={`${kontak.namaPerusahaan}, ke beranda`}>
-      <img class="logo__img logo__img--terang" src="/logo-spt-terang.png" alt="" width="772" height="144" />
-      <img class="logo__img logo__img--warna" src="/logo-spt.png" alt="" width="772" height="144" />
+      <img class="logo__img logo__img--terang" src={logoTerang.src} alt="" width={logoTerang.w} height={logoTerang.h} />
+      <img class="logo__img logo__img--warna" src={logo.src} alt="" width={logo.w} height={logo.h} />
     </a>
 
     <nav class="navbar__nav" aria-label="Menu utama">

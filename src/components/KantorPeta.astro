@@ -1,20 +1,22 @@
 ---
 // Kartu alamat kantor + peta Google Maps tertanam. Calon klien biasanya datang langsung.
 import Ikon from './Ikon.astro';
-import { getKontak } from '../lib/cms';
 
-const kontak = await getKontak();
-const peta = `https://maps.google.com/maps?q=${kontak.lat},${kontak.lng}&z=16&hl=id&output=embed`;
+const { kontak } = Astro.locals.situs;
+// Link Maps yang disingkat tidak memuat titiknya; peta lalu dicari dari alamat
+const titik = kontak.lat ? `${kontak.lat},${kontak.lng}` : encodeURIComponent(`${kontak.namaPerusahaan}, ${kontak.alamat}, ${kontak.kota}`);
+const peta = `https://maps.google.com/maps?q=${titik}&z=16&hl=id&output=embed`;
 const tel = `tel:+${kontak.telepon.replace(/\D/g, '').replace(/^0/, '62')}`;
 ---
 
 <div class="kantor-wadah">
 <div class="kantor">
   <div class="kantor__info">
-    <h3>Kantor SPT</h3>
+    <h3>Kantor {kontak.singkatan}</h3>
     <ul role="list">
       <li><Ikon nama="lokasi" /><span>{kontak.alamat},<br />{kontak.kota}</span></li>
       <li><Ikon nama="telepon" /><a href={tel}>{kontak.telepon}</a></li>
+      {kontak.email && <li><Ikon nama="email" /><a href={`mailto:${kontak.email}`}>{kontak.email}</a></li>}
       <li><Ikon nama="jam" /><span>{kontak.jamKantor}</span></li>
     </ul>
     <a class="btn btn-ghost-light" href={kontak.mapsUrl} target="_blank" rel="noopener">
@@ -23,7 +25,7 @@ const tel = `tel:+${kontak.telepon.replace(/\D/g, '').replace(/^0/, '62')}`;
   </div>
   <iframe
     class="kantor__peta"
-    title="Peta lokasi kantor PT. Sukarno Putro Trans di Wirun, Mojolaban, Sukoharjo"
+    title={`Peta lokasi kantor ${kontak.namaPerusahaan}, ${kontak.alamat}`}
     src={peta}
     loading="lazy"
     referrerpolicy="no-referrer-when-downgrade"></iframe>

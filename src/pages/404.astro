@@ -1,16 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroHalaman from '../components/HeroHalaman.astro';
-import { foto } from '../content/foto';
+
+const { isi, foto } = Astro.locals.situs;
+const hero = isi['pengaturan.hilang'];
 ---
 
 <BaseLayout title="Halaman tidak ditemukan" description="Halaman yang Anda cari tidak ada.">
-  <HeroHalaman
-    eyebrow="404"
-    judul="Sepertinya salah belok."
-    pengantar="Halaman ini tidak ada atau sudah dipindah. Kembali ke beranda, atau langsung minta penawaran."
-    foto={foto.kontak}
-  >
+  <HeroHalaman eyebrow="404" judul={hero.judul} pengantar={hero.deskripsi} foto={foto(hero.foto)}>
     <div class="aksi">
       <a class="btn btn-primary" href="/">Ke beranda</a>
       <a class="btn btn-ghost-light" href="/kontak/">Minta penawaran</a>

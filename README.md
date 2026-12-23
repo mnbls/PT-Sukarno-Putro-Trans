@@ -1,66 +1,87 @@
 # Website PT. Sukarno Putro Trans
 
-Company profile jasa sewa truk charter (truk + sopir + BBM) untuk pabrik di Jawa dan Bali. Dibangun dengan Astro (statis), vanilla CSS, dan Sanity CMS, lalu di-deploy ke Vercel (utama: https://sukarnoputrotrans.my.id). Cloudflare Workers tetap bisa dipakai, tapi alamat `*.workers.dev` diblokir sebagian provider di Indonesia.
+Company profile jasa sewa truk charter (truk + sopir + BBM) untuk pabrik di Jawa dan Bali, dengan halaman pengelola sendiri di `/admin`. Dibangun dengan Astro, vanilla CSS, React (hanya di `/admin`), dan berjalan di Cloudflare Workers paket gratis (database D1, foto di KV). Alamat: https://sukarnoputrotrans.my.id.
+
+Cara memakai halaman pengelola untuk staf ada di [PANDUAN-CMS.md](PANDUAN-CMS.md). Panduan yang sama tampil di menu Panduan.
 
 ## Perintah
 
 | Perintah | Fungsi |
 | :--- | :--- |
 | `npm install` | Pasang dependensi |
-| `npm run dev` | Server lokal di `localhost:4321` |
-| `npm run build` | Build statis ke `dist/` |
-| `npm run check` | Tes unit + build (jalankan sebelum push) |
-| `npx vercel deploy --prod` | Deploy ke Vercel (utama). Header keamanan di `vercel.json` |
-| `npx wrangler deploy` | Deploy `dist/` ke Cloudflare (cadangan, setelah `npm run build`). Header di `public/_headers` |
+| `npm run data:lokal` | Buat tabel dan isi awal di komputer ini (sekali saja, sebelum `dev`) |
+| `npm run dev` | Server lokal di `localhost:4321`, halaman pengelola di `/admin/` |
+| `npm run build` | Build ke `.cloudflare/output/` |
+| `npm run preview` | Menjalankan hasil build di mesin Cloudflare lokal |
+| `npm run check` | Tes unit + build (jalankan sebelum tayang) |
+| `npm run tayang` | Build, lalu tayangkan ke Cloudflare |
 
 ## Struktur
 
 ```text
 src/
-├── components/   # Navbar, Footer, HeroHalaman, ArmadaKatalog, AlurKerja, FormPenawaran, KantorPeta, CtaAkhir, ...
-├── content/artikel/  # Satu berkas Markdown = satu artikel; fotonya di gambar/
-├── content/      # Konten bawaan (kontak, armada) dari wawancara dan Google Maps; foto.ts = foto sementara
-├── layouts/      # BaseLayout: SEO, schema.org, navbar, footer, tombol WA
-├── lib/          # cms.ts (ambil data Sanity), whatsapp.ts (semua tautan WA), artikel.ts (satu pintu data artikel)
-├── pages/        # /, /armada, /layanan, /profil, /artikel, /kontak, 404
-├── sanity/       # Skema Studio: siteSettings (kontak), truk (armada)
-└── styles/       # global.css: token warna, huruf Archivo, tombol (lihat DESIGN.md)
+├── cms/
+│   ├── skema.ts      # Semua menu, bagian, dan isian: label, bantuan, aturan. Tambah isian baru di sini
+│   ├── periksa.ts    # Pemeriksaan isian, dipakai dashboard dan server
+│   ├── sandi.ts      # Hitungan kata sandi, berjalan di browser
+│   ├── bawaan/       # Isi bagian halaman sebelum pernah diubah
+│   └── server/       # Database, akun, foto, artikel, halaman jadi
+├── admin/            # Tampilan dashboard (React)
+├── worker.ts         # Pintu masuk: mengirim halaman jadi, header keamanan, alihan www
+├── middleware.ts     # Memuat isi website, menjaga /admin dan /api/cms, pratinjau
+├── components/, layouts/, pages/  # Website; semua isinya dari Astro.locals.situs
+├── lib/              # whatsapp.ts (semua tautan WA), artikel-util.ts
+└── styles/           # global.css: token warna, huruf Archivo, tombol (lihat DESIGN.md)
+migrations/           # Tabel database dan isi awal (truk, foto, artikel)
+cloudflare.config.ts  # Nama server, database, penyimpanan foto
 ```
 
-## Artikel
+## Database
 
-Tiap artikel adalah satu berkas di `src/content/artikel/`. Isian di bagian atas berkas diperiksa saat build (`src/content.config.ts`), jadi isian yang kosong atau salah langsung ketahuan.
-
-| Ingin | Caranya |
+| Tabel | Isi |
 | :--- | :--- |
-| Meninjau draf | `npm run dev`, lalu buka `/artikel/`. Draf diberi tanda dan catatan yang perlu dikonfirmasi |
-| Menerbitkan | Ubah `status: draf` menjadi `status: terbit`, sesuaikan `tanggal`, lalu deploy |
-| Memilih artikel unggulan | `unggulan: true` di satu artikel. Kalau tidak ada, yang terbaru dipakai |
-| Menambah kategori | `src/content/kategori.ts`. Kategori tanpa artikel terbit tidak ditampilkan |
-| Menaruh gambar di isi | Isi `gambarPendukung`, lalu tulis `<!-- gambar 1 -->` di tempatnya |
+| `isi` | Satu baris per bagian halaman (misalnya `beranda.hero`), isinya JSON |
+| `armada` | Truk, urutan, dan status tampil |
+| `artikel` | Artikel, status draf/terbit, slug |
+| `foto` | Data foto. Berkasnya (640, 1200, 2000 piksel) ada di KV `FOTO` |
+| `pengguna`, `sesi`, `percobaan` | Akun, sesi masuk, pembatas tebak sandi |
+| `riwayat` | Isi sebelum tiap perubahan, untuk "Kembalikan versi sebelumnya" |
+| `halaman` | Halaman jadi yang dikirim ke pengunjung, dibuat ulang setelah ada yang disimpan |
+| `meta` | Nomor versi isi website |
 
-Draf tidak pernah ikut di build biasa. Untuk membangun versi peninjauan: `TAMPILKAN_DRAF=1 npm run build` (jangan di-deploy ke produksi).
+Di komputer sendiri datanya ada di `.cloudflare/state`.
 
-**Menyambungkan ke CMS nanti.** Halaman hanya mengenal bentuk `Artikel` di `src/lib/artikel.ts`. Buat skema CMS dengan nama isian yang sama seperti di `src/content.config.ts`, lalu ganti isi fungsi `muat()` supaya mengambil dari CMS dan mengembalikan bentuk yang sama. Halaman, pencarian, SEO, dan artikel terkait tidak perlu diubah.
+## Supaya tetap di paket gratis
 
-Foto artikel masih foto stok: rak-gudang (CHUTTERSNAP), forklift-muat (metin erkut bayrak), palet-plastik (Sean Thoman), truk-tol-senja (Abhishek Mamidipally), papan-catatan (Vladislav Igumnov), navigasi-ponsel (William Hadley), semuanya Unsplash; sisanya sama dengan foto di `src/content/foto.ts`.
+Paket gratis memberi server 10 milidetik kerja per kunjungan dan 100.000 kunjungan per hari. Karena itu:
 
-## Sanity CMS
+- Pengunjung menerima halaman jadi dari tabel `halaman`, tanpa menjalankan Astro (`src/worker.ts`).
+- Foto dikecilkan di browser staf, bukan di server (`siapkanFoto` di `src/admin/alat.ts`).
+- Hitungan kata sandi yang berat berjalan di browser (`src/cms/sandi.ts`). Server hanya menyimpan sidiknya.
+- Halaman pengelola digambar di browser (`client:only`).
 
-Situs tetap bisa dibangun tanpa Sanity karena memakai konten bawaan di `src/content/default.ts`. Untuk mengaktifkan Studio di `/admin`:
+Jangan memakai layanan yang meminta kartu (R2, Images, Workers Paid). Paket gratis tidak menagih: kalau jatah habis, layanan berhenti sampai jatah berikutnya.
 
-1. Buat project di https://www.sanity.io/manage, lalu tambahkan `http://localhost:4321` dan domain produksi ke CORS origins.
-2. Salin `.env.example` menjadi `.env`, lalu isi `PUBLIC_SANITY_PROJECT_ID`.
-3. `npm run dev`, buka `/admin`, lalu isi **Kontak & Alamat** dan **Armada**.
+## Menayangkan di Cloudflare
 
-Isian Studio menimpa konten bawaan. Field yang dikosongkan tetap memakai nilai bawaan. Karena situsnya statis, perubahan di Studio baru tampil setelah build ulang (misalnya lewat Deploy Hook Cloudflare yang dipicu webhook Sanity).
+1. Buat akun gratis di https://dash.cloudflare.com, lalu masuk dari komputer ini: `npx cf auth login`.
+2. Buat database: `npx cf d1 create --name spt-cms`. Salin nomornya ke `cloudflare.config.ts` dan perintah `data` di `package.json`. (Langkah 2 sampai 5 sudah dikerjakan.)
+3. Buat penyimpanan foto: `npx cf kv namespaces create --title spt-foto`. Tulis nomornya di `cloudflare.config.ts`: `FOTO: bindings.kv({ id: '…' })`.
+4. Isi database: `npm run data`.
+5. Tulis `CMS_KODE_AKTIVASI=…` (kode acak buatan sendiri) di berkas `.dev.vars.tayang`. Berkas ini tidak masuk GitHub.
+6. Tayangkan: `npm run tayang -- --secrets-file .dev.vars.tayang`. Coba dulu di alamat `workers.dev` yang muncul, dan periksa waktu CPU di dashboard Cloudflare.
+7. Buka `/admin/`, isi kode aktivasi, lalu buat akun pemilik.
+8. Pindahkan domain: tambahkan `sukarnoputrotrans.my.id` di Cloudflare (paket Free), salin catatan DNS yang ada, termasuk `weblama` (CNAME ke `cname.vercel-dns.com`, tanpa proxy), baru ganti nameserver di IDwebhost.
+9. Setelah domain aktif, tambahkan `domains: ['sukarnoputrotrans.my.id', 'www.sukarnoputrotrans.my.id']` di `cloudflare.config.ts`, lalu tayangkan lagi.
+
+Sebelum cabang `cms` digabung ke `main`, putuskan dulu sambungan GitHub di project Vercel. Kalau tidak, Vercel mencoba membangun kode yang bukan untuknya.
 
 ## Yang masih perlu dari perusahaan
 
-- Foto armada SPT sendiri. **Semua foto di situs masih foto stok** (daftar dan ukurannya di `src/content/foto.ts`), jadi semuanya perlu diganti:
+- Foto armada SPT sendiri. **Semua foto di situs masih foto stok** (daftar dan ukurannya di `migrations/0002_isi_awal.sql`), jadi semuanya perlu diganti:
   - prioritas 1: enam foto jenis truk (1200×675, tampak samping depan) dan foto hero. Hero memakai dua berkas: foto utuh dan `hero-truk-depan` (badan truk tanpa latar) yang harus sama ukuran dan posisinya;
   - prioritas 2: foto muat, bongkar, kantor, dan truk di jalan;
   - tanpa wajah orang dan tanpa nopol terbaca.
 - Jam kantor lengkap dan jumlah unit per jenis truk.
 - Kapasitas ton untuk CDD Long dan Fuso Standar (sekarang tampil "tanya").
-- Domain `sukarnoputrotrans.my.id` (IDwebhost, nameserver Vercel) jatuh tempo 16 Desember 2027; perpanjang Rp22.000 per tahun.
+- Domain `sukarnoputrotrans.my.id` (IDwebhost, sekarang nameserver Vercel) jatuh tempo 16 Desember 2027; perpanjang Rp22.000 per tahun.

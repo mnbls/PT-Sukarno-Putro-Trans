@@ -1,10 +1,10 @@
 ---
 // Siluet samping truk SPT, digambar dari panjang dan tinggi bak (meter) supaya proporsi tiap jenis benar.
 // Kartu armada memberi panjang yang sama ke semua jenis, jadi ukurannya seragam dan bentuknya tetap beda.
-import type { Truk } from '../content/default';
+import type { Truk } from '../cms/server/situs';
 
 interface Props {
-  truk: Pick<Truk, 'panjang' | 'tinggi' | 'bentuk' | 'sumbu'>;
+  truk: Truk['siluet'];
   nomor?: string;
   class?: string;
 }

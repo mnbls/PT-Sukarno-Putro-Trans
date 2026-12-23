@@ -5,12 +5,12 @@ import ArtikelItem from '../../components/ArtikelItem.astro';
 import CtaAkhir from '../../components/CtaAkhir.astro';
 import Garis from '../../components/Garis.astro';
 import Ikon from '../../components/Ikon.astro';
-import { getArtikel, kategoriTerisi, pilihUnggulan } from '../../lib/artikel';
-import { tanggalIndonesia } from '../../lib/artikel-util';
+import { kategoriTerisi, pilihUnggulan, tanggalIndonesia } from '../../lib/artikel-util';
 
-const semua = await getArtikel();
+const { isi, artikel } = Astro.locals.situs;
+const semua = await artikel();
 const unggulan = pilihUnggulan(semua);
-const kategori = kategoriTerisi(semua);
+const kategori = kategoriTerisi(semua, isi['artikel.kategori'].daftar);
 const PER_HALAMAN = 6;
 const situs = Astro.site!.href.replace(/\/$/, '');
 
@@ -27,8 +27,8 @@ const skema = [
 ---
 
 <BaseLayout
-  title="Artikel Transportasi dan Logistik"
-  description="Informasi, tips, dan wawasan seputar transportasi, pilihan armada truk, dan pengiriman barang untuk pabrik dan bisnis di Jawa dan Bali."
+  title={isi['artikel.google'].judul}
+  description={isi['artikel.google'].deskripsi}
   skema={skema}
   tanpaIndeks={semua.length === 0}
 >
@@ -41,8 +41,8 @@ const skema = [
         </ol>
       </nav>
       <div class="kepala__judul">
-        <h1>Wawasan Seputar Transportasi dan Logistik</h1>
-        <p>Temukan informasi, tips, dan wawasan seputar transportasi, pengiriman barang, serta perkembangan industri logistik bersama Sukarno Putro Trans.</p>
+        <h1>{isi['artikel.hero'].judul}</h1>
+        <p>{isi['artikel.hero'].deskripsi}</p>
       </div>
       {
         unggulan && (
@@ -56,7 +56,6 @@ const skema = [
               <p class="unggulan__meta">
                 <span>{unggulan.namaKategori}</span>
                 <time datetime={unggulan.tanggal.toISOString().slice(0, 10)}>{tanggalIndonesia(unggulan.tanggal)}</time>
-                {unggulan.draf && <span class="unggulan__draf">Draf</span>}
               </p>
               <a class="btn btn-primary" href={unggulan.url} aria-label={`Baca selengkapnya: ${unggulan.judul}`}>
                 Baca Selengkapnya <Ikon nama="panah" />

@@ -1,30 +1,19 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import { loadEnv } from 'vite';
-import sitemap from '@astrojs/sitemap';
-import sanity from '@sanity/astro';
 import react from '@astrojs/react';
-
-const env = loadEnv(process.env.NODE_ENV ?? 'development', process.cwd(), '');
-const projectId = env.PUBLIC_SANITY_PROJECT_ID;
-
-// Studio (/admin) hanya dipasang bila project Sanity sudah dibuat dan ID-nya ada di .env.
-// Tanpa ID, situs tetap dibangun dengan konten bawaan di src/content/default.ts.
-const cms = projectId
-  ? [
-      sanity({
-        projectId,
-        dataset: env.PUBLIC_SANITY_DATASET || 'production',
-        apiVersion: '2024-01-01',
-        useCdn: false,
-        studioBasePath: '/admin',
-      }),
-      react(),
-    ]
-  : [];
+import cloudflare from '@astrojs/cloudflare';
 
 export default defineConfig({
-  site: env.SITE_URL || 'https://sukarnoputrotrans.my.id',
-  output: 'static',
-  integrations: [...cms, sitemap({ filter: (page) => !page.includes('/admin') })],
+  site: 'https://sukarnoputrotrans.my.id',
+  output: 'server',
+  trailingSlash: 'ignore',
+  // SPT_DATA: folder data lain, dipakai saat menguji supaya data asli tidak tersentuh
+  adapter: cloudflare({ imageService: 'passthrough', persistState: process.env.SPT_DATA ? { path: process.env.SPT_DATA } : true }),
+  integrations: [react()],
+  session: false,
+  // Pemeriksaan asal permintaan dilakukan di src/middleware.ts, yang juga mencakup permintaan JSON
+  security: { checkOrigin: false },
+  // Penanda build: halaman jadi yang tersimpan dibuat ulang setelah kode baru ditayangkan
+  vite: { define: { __BUILD__: JSON.stringify(Date.now().toString(36)) } },
+  devToolbar: { enabled: false },
 });

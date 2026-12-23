@@ -3,13 +3,9 @@
 // ilustrasi statis dengan data disamarkan, BUKAN pelacakan langsung (dan diberi keterangan begitu).
 // Dipakai di atas latar gelap.
 import Ikon from './Ikon.astro';
-import { foto } from '../content/foto';
-const poin = [
-  { id: 'data', judul: 'Data sopir & truk', isi: 'Nomor polisi, KTP, SIM, STNK, dan nomor sopir dikirim sebelum berangkat.' },
-  { id: 'foto', judul: 'Foto tiba & muat', isi: 'Foto saat truk tiba di lokasi dan saat barang selesai dimuat.' },
-  { id: 'gps', judul: 'Link GPS 24 jam', isi: 'Pantau sendiri posisi truk tanpa harus menelepon sopir.' },
-  { id: 'jam', judul: 'Respons 24 jam', isi: 'Admin siaga, dan kendala di jalan dilaporkan saat itu juga.' },
-] as const;
+const { isi, foto } = Astro.locals.situs;
+const poin = ['data', 'foto', 'gps', 'jam'].map((id, i) => ({ id, ...isi['layanan.terima'].poin[i] }));
+const { fotoMuat, fotoBongkar } = isi['layanan.alur'];
 const baris = [['Nomor polisi', 62], ['KTP', 84], ['SIM', 70], ['STNK', 78], ['Nomor sopir', 66]] as const;
 ---
 
@@ -38,8 +34,8 @@ const baris = [['Nomor polisi', 62], ['KTP', 84], ['SIM', 70], ['STNK', 78], ['N
         ))}
       </div>
       <div class="lembar lembar--foto" data-lembar="foto">
-        <img src={foto.layanan.srcset.split(' ')[0]} alt="" width="900" height="675" loading="lazy" />
-        <img src={foto.armada.srcset.split(' ')[0]} alt="" width="900" height="540" loading="lazy" />
+        <img src={foto(fotoMuat).kecil} alt="" width="900" height="675" loading="lazy" />
+        <img src={foto(fotoBongkar).kecil} alt="" width="900" height="540" loading="lazy" />
       </div>
       <div class="lembar lembar--gps" data-lembar="gps">
         <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">

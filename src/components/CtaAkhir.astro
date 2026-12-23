@@ -2,31 +2,25 @@
 // Ajakan terakhir: foto selebar layar yang muncul dari warna section di atasnya
 // lewat garis logo yang menipis, lalu melebur ke aspal footer.
 import Ikon from './Ikon.astro';
-import { foto } from '../content/foto';
-import { getKontak } from '../lib/cms';
 import { urlWa } from '../lib/whatsapp';
 
 interface Props {
-  judul?: string;
-  pengantar?: string;
   /** warna section di atasnya, tempat foto ini muncul */
   dari?: string;
 }
-const {
-  judul = 'Truk siap jalan, datanya jelas sebelum berangkat.',
-  pengantar = 'Ceritakan rute dan muatan Anda. Admin membalas dengan pilihan truk dan harga.',
-  dari = 'var(--color-bg-subtle)',
-} = Astro.props;
-const kontak = await getKontak();
+const { dari = 'var(--color-bg-subtle)' } = Astro.props;
+const { isi, kontak, foto: ambil } = Astro.locals.situs;
+const { judul, deskripsi: pengantar, foto } = isi['umum.ajakan'];
+const latar = ambil(foto);
 ---
 
 <section class="cta" aria-labelledby="cta-judul" data-nada="gelap" data-rel="Konsultasi pengiriman" style={`--dari:${dari}`}>
-  <div class="cta__foto"><img src={foto.cta.src} srcset={foto.cta.srcset} sizes="100vw" alt="" width={foto.cta.w} height={foto.cta.h} loading="lazy" decoding="async" /></div>
+  <div class="cta__foto"><img src={latar.src} srcset={latar.srcset} sizes="100vw" alt="" width={latar.w} height={latar.h} loading="lazy" decoding="async" /></div>
   <div class="container cta__isi" data-reveal>
     <h2 id="cta-judul">{judul}</h2>
     <p>{pengantar}</p>
     <div class="cta__aksi">
-      <a class="btn btn-wa" href={urlWa(kontak.telepon, 'Halo SPT, saya ingin minta penawaran sewa truk.')} target="_blank" rel="noopener">
+      <a class="btn btn-wa" href={urlWa(kontak.whatsapp, `Halo ${kontak.singkatan}, saya ingin minta penawaran sewa truk.`)} target="_blank" rel="noopener">
         <Ikon nama="wa" /> Chat via WhatsApp
       </a>
       <a class="btn btn-ghost-light" href="/armada/">Lihat armada</a>

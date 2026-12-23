@@ -8,6 +8,7 @@ const kota = [
   { nama: 'Surabaya', posisi: 'left:66.53%;top:51.36%' },
   { nama: 'Denpasar', posisi: 'left:87.46%;top:89.21%' },
 ];
+const { singkatan } = Astro.locals.situs.kontak;
 const kantor = 'left:50.59%;top:60.82%';
 ---
 
@@ -35,7 +36,7 @@ const kantor = 'left:50.59%;top:60.82%';
     ))}
     <span class="peta__kantor" style={kantor}>
       <i aria-hidden="true"></i>
-      <b>Kantor SPT</b> Sukoharjo
+      <b>Kantor {singkatan}</b> Sukoharjo
     </span>
   </div>
   <figcaption>Berangkat dari Sukoharjo. Nama kota hanya penanda; rute mengikuti pesanan Anda.</figcaption>

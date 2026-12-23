@@ -8,37 +8,31 @@ import Kendala from '../components/Kendala.astro';
 import Garis from '../components/Garis.astro';
 import RelRute from '../components/RelRute.astro';
 import CtaAkhir from '../components/CtaAkhir.astro';
-import { foto } from '../content/foto';
 
-const termasuk = ['Satu truk utuh khusus untuk muatan Anda', 'Sopir berpengalaman, dengan sopir cadangan', 'BBM sudah termasuk', 'Rute ke seluruh Jawa dan Bali'];
+const { isi, foto } = Astro.locals.situs;
+const hero = isi['layanan.hero'];
+const charter = isi['layanan.charter'];
+const fotoCharter = foto(charter.foto);
 ---
 
-<BaseLayout
-  title="Layanan Sewa Truk Charter dan Alur Kerja"
-  description="Charter truk penuh dengan sopir dan BBM untuk pabrik di Jawa–Bali: data sopir sebelum berangkat, foto saat muat, dan link GPS 24 jam."
->
-  <HeroHalaman
-    eyebrow="Layanan"
-    judul="Satu layanan, dikerjakan dengan terbuka."
-    pengantar="Kami hanya melayani charter truk penuh: satu truk untuk satu klien setiap kali jalan. Bukan ekspedisi barang campuran."
-    foto={foto.layanan}
-  />
+<BaseLayout title={isi['layanan.google'].judul} description={isi['layanan.google'].deskripsi}>
+  <HeroHalaman eyebrow="Layanan" judul={hero.judul} pengantar={hero.deskripsi} foto={foto(hero.foto)} />
 
   <Garis dari="var(--color-surface-dark)" ke="var(--color-bg-canvas)" />
   <section class="charter" id="charter" aria-labelledby="charter-judul" data-nada="terang" data-rel="Charter penuh">
     <div class="container">
       <div class="section-head" data-reveal>
-        <h2 id="charter-judul">Truknya untuk Anda saja, dari muat sampai bongkar.</h2>
-        <p>Karena truk tidak dibagi dengan klien lain, barang Anda tidak ikut transit dan jadwal berangkat mengikuti kebutuhan pabrik. Harga dihitung dari kubikasi, tonase, rute, dan kebutuhan tol.</p>
+        <h2 id="charter-judul">{charter.judul}</h2>
+        <p>{charter.deskripsi}</p>
       </div>
       <div class="charter__grid">
         <ul class="termasuk" role="list">
-          {termasuk.map((t) => (
-            <li data-reveal><Ikon nama="cek" />{t}</li>
+          {charter.termasuk.map((t) => (
+            <li data-reveal><Ikon nama="cek" />{t.teks}</li>
           ))}
         </ul>
         <figure class="charter__foto" data-bilah>
-          <img src={foto.armada.src} srcset={foto.armada.srcset} sizes="(max-width: 860px) 100vw, 60vw" alt={foto.armada.alt} width={foto.armada.w} height={foto.armada.h} loading="lazy" decoding="async" />
+          <img src={fotoCharter.src} srcset={fotoCharter.srcset} sizes="(max-width: 860px) 100vw, 60vw" alt={fotoCharter.alt} width={fotoCharter.w} height={fotoCharter.h} loading="lazy" decoding="async" />
         </figure>
       </div>
     </div>
@@ -47,7 +41,7 @@ const termasuk = ['Satu truk utuh khusus untuk muatan Anda', 'Sopir berpengalama
   <div class="aspal">
     <section class="terima" id="transparansi" aria-labelledby="bukti-judul" data-nada="gelap" data-rel="Transparansi">
       <div class="container">
-        <h2 id="bukti-judul" data-reveal>Yang Anda terima di setiap pengiriman.</h2>
+        <h2 id="bukti-judul" data-reveal>{isi['layanan.terima'].judul}</h2>
         <BuktiPengiriman />
       </div>
     </section>
@@ -55,8 +49,8 @@ const termasuk = ['Satu truk utuh khusus untuk muatan Anda', 'Sopir berpengalama
     <section class="jaminan" id="kendala" aria-labelledby="jaminan-judul" data-nada="gelap" data-rel="Kalau ada kendala">
       <div class="container jaminan__grid">
         <div class="jaminan__kepala" data-reveal>
-          <h2 id="jaminan-judul">Masalah di jalan dibereskan, bukan disembunyikan.</h2>
-          <p>Armada diservis tiap ±13.000 km supaya kendala jarang terjadi. Kalau tetap terjadi, ini yang kami lakukan.</p>
+          <h2 id="jaminan-judul">{isi['layanan.kendala'].judul}</h2>
+          <p>{isi['layanan.kendala'].deskripsi}</p>
         </div>
         <Kendala />
       </div>
@@ -64,7 +58,7 @@ const termasuk = ['Satu truk utuh khusus untuk muatan Anda', 'Sopir berpengalama
   </div>
   <Garis dari="var(--color-surface-dark)" ke="var(--color-primary)" />
 
-  <AlurKerja id="alur-judul" judul="Order, muat, jalan, bongkar, tagihan, bayar." />
+  <AlurKerja id="alur-judul" judul={isi['layanan.alur'].judul} />
 
   <CtaAkhir dari="var(--color-primary)" />
   <RelRute />

@@ -5,55 +5,27 @@ import KantorPeta from '../components/KantorPeta.astro';
 import Garis from '../components/Garis.astro';
 import RelRute from '../components/RelRute.astro';
 import CtaAkhir from '../components/CtaAkhir.astro';
-import { foto } from '../content/foto';
-import { getKontak } from '../lib/cms';
+import { paragraf } from '../cms/server/situs';
 
-const kontak = await getKontak();
-const identitas = [
-  ['Nama', kontak.namaPerusahaan],
-  ['Bentuk usaha', 'Perseroan Terbatas (PT)'],
-  ['Berdiri', '27 November 2017, usaha berjalan sejak 2009'],
-  ['Bidang', 'Logistik dan transportasi: sewa truk charter'],
-  ['Wilayah', 'Jawa dan Bali'],
-  ['Klien', 'Pabrik dan industri'],
-  ['Armada', 'Sekitar 40 unit, mayoritas keluaran 2020 ke atas'],
-  ['Sopir', 'Sekitar 50 orang, dengan sistem rotasi dan sopir cadangan'],
-];
-const lini = [
-  { tahun: '2009', isi: 'Usaha sewa truk dirintis Pak Joko dari Wirun, Mojolaban, Sukoharjo.' },
-  { tahun: '2017', isi: 'Resmi berbadan hukum sebagai PT. Sukarno Putro Trans pada 27 November 2017.' },
-  { tahun: 'Kini', isi: 'Sekitar 40 truk dan 50 sopir melayani kiriman pabrik ke seluruh Jawa dan Bali.' },
-];
+const { isi, kontak, foto } = Astro.locals.situs;
+const hero = isi['profil.hero'];
+const cerita = isi['profil.cerita'];
+const lini = isi['profil.sejarah'].daftar;
+const { visi, misi } = isi['profil.visimisi'];
+const identitas = [{ label: 'Nama', isi: kontak.namaPerusahaan }, ...isi['profil.identitas'].daftar];
 ---
 
-<BaseLayout
-  title="Profil Perusahaan"
-  description="Sukarno Putro Trans, sewa truk charter di Sukoharjo untuk pabrik di Jawa–Bali. Usaha berjalan sejak 2009, resmi berbadan PT sejak 2017."
->
-  <HeroHalaman
-    eyebrow="Profil perusahaan"
-    judul="Usaha keluarga yang tumbuh bersama pabrik."
-    pengantar="Dirintis sejak 2009 dan resmi menjadi PT pada 27 November 2017, dari Wirun, Mojolaban, Sukoharjo."
-    foto={foto.profil}
-  />
+<BaseLayout title={isi['profil.google'].judul} description={isi['profil.google'].deskripsi}>
+  <HeroHalaman eyebrow="Profil perusahaan" judul={hero.judul} pengantar={hero.deskripsi} foto={foto(hero.foto)} />
 
   <Garis dari="var(--color-surface-dark)" ke="var(--color-bg-canvas)" />
   <section class="cerita" id="cerita" aria-labelledby="cerita-judul" data-nada="terang" data-rel="Cerita kami">
     <div class="container">
-      <h2 id="cerita-judul" data-reveal>Mulai dari teman, kenalan, dan saudara.</h2>
+      <h2 id="cerita-judul" data-reveal>{cerita.judul}</h2>
       <div class="cerita__teks" data-reveal>
-        <p>
-          Sukarno Putro Trans didirikan dengan semangat kekeluargaan: membuka lapangan kerja bagi teman, kenalan, dan
-          saudara. Semangat itu masih terasa di cara kami bekerja. Sopir bekerja bergiliran, ada sopir cadangan yang
-          kami percaya, dan setiap kendala di jalan dibicarakan terbuka dengan klien.
-        </p>
-        <p>
-          Klien kami adalah pabrik yang butuh truk untuk mengirim hasil produksi antarkota. Bagi mereka yang terpenting
-          adalah harga yang bersaing dan jadwal yang pasti. Karena itu kami fokus pada satu jenis layanan: charter
-          truk penuh, lengkap dengan sopir dan BBM, untuk satu klien setiap kali jalan.
-        </p>
+        {paragraf(cerita.isi).map((p) => <p>{p}</p>)}
       </div>
-      <ol class="lini" role="list">
+      <ol class="lini" role="list" style={lini.length === 3 ? undefined : `--n:${Math.min(lini.length, 4)}`}>
         {lini.map((l) => (
           <li data-reveal><span class="lini__tahun">{l.tahun}</span><p>{l.isi}</p></li>
         ))}
@@ -61,15 +33,33 @@ const lini = [
     </div>
   </section>
 
+  {
+    (visi || misi.length > 0) && (
+      <section class="visi" id="visi-misi" aria-labelledby="visi-judul" data-nada="terang" data-rel="Visi dan misi">
+        <div class="container visi__grid">
+          <h2 id="visi-judul">{visi && misi.length ? 'Visi dan misi' : visi ? 'Visi' : 'Misi'}</h2>
+          <div>
+            {visi && <p class="visi__isi">{visi}</p>}
+            {misi.length > 0 && (
+              <ul role="list">
+                {misi.map((m) => <li>{m.teks}</li>)}
+              </ul>
+            )}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
   <Garis dari="var(--color-bg-canvas)" ke="var(--color-surface-dark)" />
   <section class="identitas" id="identitas" aria-labelledby="identitas-judul" data-nada="gelap" data-rel="Identitas perusahaan">
     <div class="container identitas__grid">
       <h2 id="identitas-judul" data-reveal>Identitas perusahaan</h2>
       <dl data-reveal>
-        {identitas.map(([k, v]) => (
+        {identitas.map((d) => (
           <div>
-            <dt>{k}</dt>
-            <dd>{v}</dd>
+            <dt>{d.label}</dt>
+            <dd>{d.isi}</dd>
           </div>
         ))}
       </dl>
@@ -80,8 +70,8 @@ const lini = [
   <section class="kantor-wrap" id="kantor" aria-labelledby="kantor-judul" data-nada="terang" data-rel="Kantor">
     <div class="container">
       <div class="section-head" data-reveal>
-        <h2 id="kantor-judul">Silakan datang langsung.</h2>
-        <p>Banyak klien kami datang ke kantor sebelum order pertama. Kami senang menunjukkan armada dan cara kerja kami.</p>
+        <h2 id="kantor-judul">{isi['profil.kantor'].judul}</h2>
+        <p>{isi['profil.kantor'].deskripsi}</p>
       </div>
       <KantorPeta />
     </div>
@@ -116,6 +106,9 @@ const lini = [
     padding: 2.5rem 0 0;
     list-style: none;
   }
+  .lini[style] {
+    grid-template-columns: repeat(var(--n), 1fr);
+  }
   .lini::before {
     content: '';
     position: absolute;
@@ -138,6 +131,35 @@ const lini = [
   }
   .lini p {
     max-width: 34ch;
+  }
+  .visi {
+    padding-block: 0 clamp(3rem, 6vw, 5rem);
+  }
+  .visi__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: clamp(1.25rem, 6vw, 6rem);
+  }
+  .visi h2 {
+    font-size: var(--text-h2);
+  }
+  .visi__isi {
+    max-width: 40ch;
+    margin-bottom: 1.75rem;
+    color: var(--color-text-primary);
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .visi ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .visi li {
+    max-width: 62ch;
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--color-border-medium);
   }
   .identitas {
     padding-block: var(--space-section) clamp(2rem, 4vw, 3rem);
@@ -179,7 +201,9 @@ const lini = [
   @media (max-width: 820px) {
     .cerita__teks,
     .identitas__grid,
-    .lini {
+    .visi__grid,
+    .lini,
+    .lini[style] {
       grid-template-columns: 1fr;
     }
   }

@@ -1,0 +1,114 @@
+---
+import { env } from 'cloudflare:workers';
+// Semua halaman dashboard. Middleware sudah memastikan pengguna masuk (kecuali halaman masuk itu sendiri).
+import Admin, { HalamanMasuk, HalamanMulai, type Tampilan } from '../../admin/Admin';
+import Panduan from '../../admin/Panduan';
+import { Content as IsiPanduan } from '../../../PANDUAN-CMS.md';
+import * as a from '../../cms/server/admin';
+import { penulisBawaan } from '../../cms/bawaan/isi';
+import { adaPengguna, lokal } from '../../cms/server/akun';
+import { muatSitus } from '../../cms/server/situs';
+import '../../admin/gaya.css';
+import hurufUtama from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+
+const rute = (Astro.params.rute ?? '').split('/').filter(Boolean);
+const [menu, dua, tiga] = rute;
+const pengguna = Astro.locals.pengguna;
+const situs = await muatSitus();
+const gambarLogo = situs.foto(situs.isi['pengaturan.identitas'].logoTerang);
+const logo = { src: gambarLogo?.src ?? '/logo-spt-terang.png', w: gambarLogo?.w ?? 772, h: gambarLogo?.h ?? 144 };
+const ikon = situs.foto(situs.isi['pengaturan.identitas'].ikon).ikon ?? '/favicon-32.png';
+
+if (menu === 'masuk' && pengguna) return Astro.redirect('/admin/');
+if (menu === 'masuk' && !(await adaPengguna())) return Astro.redirect('/admin/mulai/');
+if (menu === 'mulai' && (await adaPengguna())) return Astro.redirect('/admin/masuk/');
+const ke = Astro.url.searchParams.get('ke') ?? '';
+
+let tampilan: Tampilan | null = null;
+let nama = 'Halaman tidak ditemukan';
+let foto: a.FotoAdmin[] | undefined;
+if (pengguna) {
+  const m = a.cariMenu(menu);
+  const butuhFoto = Boolean(dua) || ['armada', 'artikel', 'foto'].includes(menu);
+  const [semuaFoto, terakhir] = await Promise.all([butuhFoto ? a.semuaFoto() : undefined, m && !dua ? a.waktuBagian() : {}]);
+  foto = semuaFoto;
+  if (!menu) {
+    nama = 'Dashboard';
+    tampilan = { t: 'dasbor', p: { nama: pengguna.nama, r: await a.ringkasan() } };
+  } else if (menu === 'armada' && !dua) {
+    nama = 'Armada';
+    tampilan = { t: 'armada', p: { truk: await a.semuaTruk(), terakhir } };
+  } else if (menu === 'armada' && dua === 'truk' && tiga) {
+    const truk = tiga === 'baru' ? null : (await a.semuaTruk()).find((t) => t.id === tiga && !t.dihapus);
+    nama = 'Armada';
+    if (truk !== undefined) tampilan = { t: 'truk', p: { truk } };
+  } else if (menu === 'artikel' && !dua) {
+    nama = 'Artikel';
+    const [artikel, kategori] = await Promise.all([a.semuaArtikel(), a.kategoriArtikel()]);
+    tampilan = { t: 'artikel', p: { artikel, kategori, terakhir, status: Astro.url.searchParams.get('status') ?? '' } };
+  } else if (menu === 'artikel' && dua === 'tulis') {
+    nama = 'Artikel';
+    const [artikel, kategori, semua] = await Promise.all([tiga ? a.satuArtikel(tiga) : null, a.kategoriArtikel(), a.semuaArtikel()]);
+    const lain = semua.filter((x) => x.status === 'terbit' && !x.dihapus && x.id !== tiga).map((x) => ({ judul: x.data.judul, url: `/artikel/${x.data.slug}/` }));
+    if (artikel !== undefined) tampilan = { t: 'tulis', p: { artikel, kategori, lain, penulis: penulisBawaan } };
+  } else if (menu === 'foto' && !dua) {
+    nama = 'Media Foto';
+    tampilan = { t: 'foto', p: {} };
+  } else if (menu === 'pengguna' && !dua && pengguna.peran === 'pemilik') {
+    nama = 'Pengguna';
+    tampilan = { t: 'pengguna', p: { daftar: await a.semuaPengguna(), saya: pengguna.surel } };
+  } else if (menu === 'akun' && !dua) {
+    nama = 'Akun';
+    tampilan = { t: 'akun', p: { surel: pengguna.surel } };
+  } else if (menu === 'bantuan') {
+    nama = 'Panduan';
+  } else if (m && !dua) {
+    nama = m.nama;
+    tampilan = { t: 'menu', p: { menu: m.id, terakhir } };
+  } else if (m && !tiga) {
+    const bagian = a.bagianDariAlamat(menu, dua);
+    nama = m.nama;
+    if (bagian) {
+      const { data, versi } = await a.isiBagian(bagian.kunci);
+      // Ajakan di akhir artikel hanya terlihat di halaman sebuah artikel
+      const contoh = bagian.kunci === 'artikel.ajakan' ? (await situs.artikel())[0]?.url : undefined;
+      tampilan = { t: 'bagian', p: { menu: m.id, kunci: bagian.kunci, awal: data, versi, halaman: contoh ? { ke: contoh, sorot: '.ajakan' } : undefined } };
+    }
+  }
+  if (!tampilan && menu !== 'bantuan') Astro.response.status = 404;
+}
+const kerangka = pengguna && { aktif: menu ?? 'dasbor', halaman: nama, pengguna: { nama: pengguna.nama, surel: pengguna.surel, peran: pengguna.peran }, logo, foto };
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#16181b" />
+    <title>{pengguna ? `${nama} · Kelola website` : 'Kelola website'}</title>
+    <link rel="icon" href={ikon} type="image/png" />
+    <link rel="preload" href={hurufUtama} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body class="admin">
+    {
+      menu === 'masuk' ? (
+        <HalamanMasuk client:only="react" ke={/^\/admin\/(?!masuk)/.test(ke) ? ke : '/admin/'} logo={logo} />
+      ) : menu === 'mulai' ? (
+        <HalamanMulai client:only="react" perluKode={Boolean(env.CMS_KODE_AKTIVASI) || !lokal(Astro)} logo={logo} />
+      ) : tampilan ? (
+        <Admin client:only="react" kerangka={kerangka!} tampilan={tampilan} />
+      ) : menu === 'bantuan' ? (
+        <Panduan client:load kerangka={kerangka!}>
+          <div class="panduan"><IsiPanduan /></div>
+        </Panduan>
+      ) : (
+        <Panduan client:load kerangka={kerangka!}>
+          <h1>Halaman tidak ditemukan</h1>
+          <p>Isi ini mungkin sudah dihapus atau alamatnya salah. Pilih menu di samping, atau <a href="/admin/">kembali ke Dashboard</a>.</p>
+        </Panduan>
+      )
+    }
+  </body>
+</html>

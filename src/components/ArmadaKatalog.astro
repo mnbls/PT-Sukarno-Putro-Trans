@@ -1,20 +1,18 @@
 ---
-// Katalog armada: foto besar di kiri, daftar enam jenis di kanan. Tiap baris punya batang volume
+// Katalog armada: foto besar di kiri, daftar jenis truk di kanan. Tiap baris punya batang volume
 // berskala sama (0–50 m³) supaya ukuran truk bisa dibandingkan sekilas. Baris memakai <details name>
 // jadi tetap bisa dibuka tanpa JS. Dengan JS, unit berganti mengikuti guliran:
 // - tahan: layar lebar yang muat; katalog diam di layar dan tiap langkah gulir memilih jenis berikutnya
 // - lewat: HP, layar pendek, atau gerak dikurangi; semua baris terbuka dan foto mengikuti baris yang lewat
 import TrukSiluet from './TrukSiluet.astro';
 import Ikon from './Ikon.astro';
-import { getArmada } from '../lib/cms';
-import { fotoUnit } from '../content/foto';
 
 interface Props {
   /** tujuan tautan "minta penawaran": '#penawaran' untuk form di halaman yang sama, atau '/kontak/' */
   form?: string;
 }
 const { form = '/kontak/' } = Astro.props;
-const armada = await getArmada();
+const { armada } = Astro.locals.situs;
 const href = (id: string) => (form.startsWith('#') ? form : `${form}?truk=${id}#penawaran`);
 
 const angka = (v?: string) => (v ? v.split(/[–-]/).map((x) => Number(x.trim().replace(',', '.'))) : []);
@@ -34,27 +32,27 @@ const awal = 0;
       {
         armada.map((t, i) => (
           <figure class:list={['unit', { aktif: i === awal }]} data-unit={t.id}>
-            {fotoUnit[t.id] ? (
+            {t.foto ? (
               <>
                 <img
-                  src={fotoUnit[t.id].src}
-                  srcset={`${fotoUnit[t.id].src.replace('.webp', '-s.webp')} 640w, ${fotoUnit[t.id].src} 1200w`}
+                  src={t.foto.src}
+                  srcset={t.foto.srcset}
                   sizes="(max-width: 960px) 100vw, 60vw"
-                  alt={fotoUnit[t.id].alt}
-                  width="1200"
-                  height="675"
+                  alt={t.foto.alt || t.nama}
+                  width={t.foto.w}
+                  height={t.foto.h}
                   loading="lazy"
                   decoding="async"
                 />
-                <figcaption>
-                  <span>Contoh unit</span>
-                  {fotoUnit[t.id].kredit && (
-                    <a href={fotoUnit[t.id].kredit!.url} target="_blank" rel="noopener">{fotoUnit[t.id].kredit!.teks}</a>
-                  )}
-                </figcaption>
+                {(t.fotoContoh || t.foto.kredit) && (
+                  <figcaption>
+                    {t.fotoContoh && <span>Contoh unit</span>}
+                    {t.foto.kredit && (t.foto.kredit.url ? <a href={t.foto.kredit.url} target="_blank" rel="noopener">{t.foto.kredit.teks}</a> : <span>{t.foto.kredit.teks}</span>)}
+                  </figcaption>
+                )}
               </>
             ) : (
-              <div class="unit__siluet"><TrukSiluet truk={{ ...t, panjang: 8.6 }} /></div>
+              <div class="unit__siluet"><TrukSiluet truk={t.siluet} /></div>
             )}
           </figure>
         ))
@@ -97,6 +95,20 @@ const awal = 0;
             </summary>
             <div class="isi">
               <p>{t.cocokUntuk}</p>
+              {t.keunggulan.length > 0 && (
+                <ul class="plus" role="list">
+                  {t.keunggulan.map((k) => <li><Ikon nama="cek" />{k}</li>)}
+                </ul>
+              )}
+              {t.foto && t.galeri.length > 0 && (
+                <div class="galeri" role="group" aria-label={`Foto ${t.nama}`}>
+                  {[t.foto, ...t.galeri].map((f, n) => (
+                    <a href={f.src} data-galeri={f.srcset} aria-current={n === 0 ? 'true' : undefined} aria-label={`Foto ${n + 1}${f.alt ? `: ${f.alt}` : ''}`}>
+                      <img src={f.kecil} alt="" width={f.w} height={f.h} loading="lazy" decoding="async" />
+                    </a>
+                  ))}
+                </div>
+              )}
               <a class="btn btn-primary" href={href(t.id)} data-truk={t.id}>
                 Minta penawaran <span class="sr-only">{t.nama}</span> <Ikon nama="panah" />
               </a>
@@ -205,6 +217,18 @@ const awal = 0;
         addEventListener('scroll', tunda, { passive: true });
         tunda();
         scrollBy({ top: y, behavior: tenang.matches ? 'auto' : 'smooth' });
+      }),
+    );
+
+    // Foto tambahan mengganti foto besar jenis yang sama; tanpa JS tautannya membuka fotonya
+    lintasan.querySelectorAll<HTMLAnchorElement>('[data-galeri]').forEach((a) =>
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        const d = a.closest<HTMLElement>('[data-pilih]')!;
+        const besar = unit.find((x) => x.dataset.unit === d.dataset.pilih)!.querySelector('img')!;
+        besar.srcset = a.dataset.galeri!;
+        besar.src = a.href;
+        a.parentElement!.querySelectorAll('a').forEach((x) => (x === a ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current')));
       }),
     );
 
@@ -450,6 +474,54 @@ const awal = 0;
   }
   .isi p {
     max-width: 44ch;
+  }
+  .plus {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--color-text-primary);
+    font-weight: 600;
+  }
+  .plus li {
+    display: grid;
+    grid-template-columns: 1.1rem 1fr;
+    gap: 0.6rem;
+    align-items: start;
+  }
+  .plus :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-top: 0.2rem;
+    color: var(--color-primary);
+  }
+  .galeri {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .galeri a {
+    width: 4.75rem;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    opacity: 0.72;
+  }
+  .galeri a:hover,
+  .galeri a[aria-current] {
+    opacity: 1;
+  }
+  .galeri a[aria-current] {
+    box-shadow:
+      0 0 0 2px var(--color-bg-subtle),
+      0 0 0 4px var(--color-text-primary);
+  }
+  .galeri img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
   }
 
   @media (max-width: 960px) {

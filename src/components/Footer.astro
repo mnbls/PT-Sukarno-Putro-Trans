@@ -1,10 +1,11 @@
 ---
 // Footer aspal: identitas, navigasi, kontak.
 import Ikon from './Ikon.astro';
-import { getKontak } from '../lib/cms';
 import { urlWa } from '../lib/whatsapp';
 
-const kontak = await getKontak();
+const { isi, kontak, foto } = Astro.locals.situs;
+const logo = foto(isi['pengaturan.identitas'].logoTerang);
+const teks = isi['pengaturan.footer'];
 const tahun = new Date().getFullYear();
 const menu = [
   { href: '/', label: 'Beranda' },
@@ -19,13 +20,20 @@ const menu = [
 <footer class="footer">
   <div class="container footer__grid">
     <div class="footer__brand">
-      <a class="logo" href="/" aria-label="Sukarno Putro Trans, ke beranda">
-        <img class="logo__img" src="/logo-spt-terang.png" alt="" width="772" height="144" loading="lazy" />
+      <a class="logo" href="/" aria-label={`${kontak.namaPerusahaan}, ke beranda`}>
+        <img class="logo__img" src={logo.src} alt="" width={logo.w} height={logo.h} loading="lazy" />
       </a>
-      <p>Sewa truk charter lengkap dengan sopir dan BBM untuk pabrik di Jawa dan Bali. Usaha berjalan sejak 2009.</p>
-      <a class="footer__wa" href={urlWa(kontak.telepon, 'Halo SPT, saya ingin tanya soal sewa truk.')} target="_blank" rel="noopener">
+      <p>{teks.deskripsi}</p>
+      <a class="footer__wa" href={urlWa(kontak.whatsapp, `Halo ${kontak.singkatan}, saya ingin tanya soal sewa truk.`)} target="_blank" rel="noopener">
         <Ikon nama="wa" /> WhatsApp kantor
       </a>
+      {
+        kontak.medsos.length > 0 && (
+          <ul class="footer__medsos" aria-label="Media sosial">
+            {kontak.medsos.map((m) => <li><a href={m.url} target="_blank" rel="noopener">{m.nama}</a></li>)}
+          </ul>
+        )
+      }
     </div>
 
     <nav aria-label="Navigasi footer">
@@ -48,7 +56,7 @@ const menu = [
 
   <div class="container footer__bawah">
     <p>© {tahun} {kontak.namaPerusahaan}</p>
-    <p>Wirun, Mojolaban, Sukoharjo</p>
+    {teks.lokasi && <p>{teks.lokasi}</p>}
   </div>
 </footer>
 
@@ -122,6 +130,12 @@ const menu = [
   a {
     text-decoration: none;
   }
+  .footer__medsos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+  }
+  .footer__medsos a:hover,
   nav a:hover,
   .footer__kontak a:hover {
     color: #fff;

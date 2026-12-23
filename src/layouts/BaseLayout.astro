@@ -2,7 +2,7 @@
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import WaMengambang from '../components/WaMengambang.astro';
-import { getKontak } from '../lib/cms';
+import Pratinjau from '../components/Pratinjau.astro';
 import { nomorWa } from '../lib/whatsapp';
 import '../styles/global.css';
 import hurufUtama from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
@@ -32,17 +32,23 @@ const {
   tipe = 'website',
   ogJudul,
   ogDeskripsi = description,
-  ogGambar = { src: '/og-image.jpg', alt: 'Sewa truk charter untuk pabrik Jawa–Bali, PT Sukarno Putro Trans' },
+  ogGambar,
   kanonis,
   terbit,
   diperbarui,
   tanpaIndeks = false,
   skema = [],
 } = Astro.props;
-const kontak = await getKontak();
+const { isi, kontak, foto, pratinjau } = Astro.locals.situs;
+const namaPendek = kontak.namaPerusahaan.replace(/^PT\.?\s*/i, '');
+const bagikan = foto(isi['pengaturan.bagikan'].foto);
+const og = ogGambar ?? { src: bagikan.og ?? bagikan.src, alt: bagikan.alt || kontak.namaPerusahaan };
+// Ikon bawaan punya berkas per ukuran; ikon unggahan cukup satu
+const ikon = foto(isi['pengaturan.identitas'].ikon).ikon;
+const [, daerah, provinsi, kodePos] = kontak.kota.match(/^([^,]+),\s*(.*?)\s*(\d{5})?$/) ?? [, kontak.kota];
 const site = (Astro.site?.href ?? 'https://sukarnoputrotrans.my.id/').replace(/\/$/, '');
 const canonical = kanonis ?? new URL(Astro.url.pathname, site).href;
-const judul = title.includes('Sukarno Putro Trans') ? title : `${title} | Sukarno Putro Trans`;
+const judul = title.includes(namaPendek) ? title : `${title} | ${namaPendek}`;
 
 const schema = {
   '@context': 'https://schema.org',
@@ -50,20 +56,22 @@ const schema = {
   name: kontak.namaPerusahaan,
   alternateName: kontak.singkatan,
   url: site,
-  logo: `${site}/icon-512.png`,
+  logo: site + (ikon ?? '/icon-512.png'),
   telephone: `+${nomorWa(kontak.telepon)}`,
   foundingDate: '2017-11-27',
   areaServed: ['Jawa', 'Bali'],
   address: {
     '@type': 'PostalAddress',
-    streetAddress: 'Jl. Pramuka No.83, Pabrik, Wirun',
-    addressLocality: 'Mojolaban, Sukoharjo',
-    addressRegion: 'Jawa Tengah',
-    postalCode: '57554',
+    streetAddress: kontak.alamat,
+    addressLocality: daerah,
+    ...(provinsi && { addressRegion: provinsi }),
+    ...(kodePos && { postalCode: kodePos }),
     addressCountry: 'ID',
   },
-  geo: { '@type': 'GeoCoordinates', latitude: kontak.lat, longitude: kontak.lng },
+  ...(kontak.lat && { geo: { '@type': 'GeoCoordinates', latitude: kontak.lat, longitude: kontak.lng } }),
   hasMap: kontak.mapsUrl,
+  ...(kontak.email && { email: kontak.email }),
+  ...(kontak.medsos.length && { sameAs: kontak.medsos.map((m) => m.url) }),
 };
 const jsonLd = [schema, ...skema].map((s) => JSON.stringify(s).replace(/</g, '\\u003c'));
 ---
@@ -78,20 +86,31 @@ const jsonLd = [schema, ...skema].map((s) => JSON.stringify(s).replace(/</g, '\\
     <meta name="description" content={description} />
     <link rel="preload" href={hurufUtama} as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={canonical} />
-    {tanpaIndeks && <meta name="robots" content="noindex" />}
-    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
-    <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {(tanpaIndeks || pratinjau) && <meta name="robots" content="noindex" />}
+    {
+      ikon ? (
+        <>
+          <link rel="icon" href={ikon} type="image/png" />
+          <link rel="apple-touch-icon" href={ikon} />
+        </>
+      ) : (
+        <>
+          <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+          <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" />
+          <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        </>
+      )
+    }
     <meta property="og:type" content={tipe} />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={ogJudul ?? judul} />
     <meta property="og:description" content={ogDeskripsi} />
     <meta property="og:locale" content="id_ID" />
-    <meta property="og:site_name" content="PT Sukarno Putro Trans" />
-    <meta property="og:image" content={new URL(ogGambar.src, site).href} />
+    <meta property="og:site_name" content={kontak.namaPerusahaan} />
+    <meta property="og:image" content={new URL(og.src, site).href} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={ogGambar.alt} />
+    <meta property="og:image:alt" content={og.alt} />
     {terbit && <meta property="article:published_time" content={terbit.toISOString()} />}
     {diperbarui && <meta property="article:modified_time" content={diperbarui.toISOString()} />}
     <meta name="twitter:card" content="summary_large_image" />
@@ -108,6 +127,7 @@ const jsonLd = [schema, ...skema].map((s) => JSON.stringify(s).replace(/</g, '\\
     </main>
     <Footer />
     <WaMengambang />
+    {pratinjau && <Pratinjau sorot={pratinjau.sorot} />}
     <script>
       const io = new IntersectionObserver(
         (entri) =>

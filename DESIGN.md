@@ -45,13 +45,17 @@ Sudut 3–6 px. Foto tanpa sudut membulat, sering menembus tepi layar atau menum
 | `/artikel/[slug]/` | Kepala beton terang, foto utama di perbatasan beton dan putih, daftar isi menempel di kiri (≥1080 px), kolom baca maks. 43rem. Kutipan dibuka tiga garis logo. Ajakan penutup sengaja kecil, bukan `CtaAkhir`. |
 | `WaMengambang` | Minggir selama tombol WhatsApp lain terlihat. |
 
+## Halaman pengelola (/admin)
+
+Gaya sendiri di `src/admin/gaya.css`, satu keluarga dengan website: menu samping aspal, latar beton, huruf Archivo lebar normal, sudut 6 px. Tombol utama hitam aspal. Merah hanya untuk menu aktif (tiga garis logo), menghapus, dan kesalahan. Hijau untuk "terbit", kuning untuk "draf" dan "belum disimpan". Setiap isian: label tebal, bantuan, contoh, baru kotaknya; placeholder tidak pernah menggantikan label. Istilah teknis (slug, metadata, alt) tidak tampil. Tombol simpan selalu menempel di bawah layar.
+
 ## Gerak
 
 CSS scroll-driven animation (`animation-timeline`) selalu di dalam `@supports` dan `prefers-reduced-motion: no-preference`; tanpa itu isi tetap lengkap dan diam. Tulis sebagai longhand (`animation-name`, `-timing-function`, `-fill-mode`, `-timeline`), bukan shorthand `animation`: pengemas CSS merusaknya. `scripts/cek-css.mjs` menggagalkan build kalau terjadi lagi. JS hanya untuk memilih armada/berkas, hitung angka, dan rel. Tanpa JS semua isi tetap terbaca.
 
 ## Foto
 
-Semua foto di `src/content/foto.ts` adalah foto stok **sementara**. Ganti dengan foto SPT asli. Jangan pakai foto papan jadwal atau foto berisi wajah mahasiswa dari laporan wawancara.
+Semua foto di `migrations/0002_isi_awal.sql` adalah foto stok **sementara**. Ganti dengan foto SPT asli. Jangan pakai foto papan jadwal atau foto berisi wajah mahasiswa dari laporan wawancara.
 
 ## Yang tidak boleh
 

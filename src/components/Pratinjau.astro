@@ -1,0 +1,34 @@
+---
+// Hanya di pratinjau dashboard: menggulir ke bagian yang sedang diubah, memberinya bingkai,
+// dan mematikan tautan supaya pratinjau tidak berpindah halaman.
+interface Props {
+  sorot?: string;
+}
+const { sorot } = Astro.props;
+---
+
+<script is:inline define:vars={{ sorot }}>
+  document.addEventListener(
+    'click',
+    (e) => {
+      const a = e.target.closest('a');
+      if (a && !a.getAttribute('href').startsWith('#')) e.preventDefault();
+    },
+    true,
+  );
+  document.addEventListener('submit', (e) => { e.preventDefault(); e.stopImmediatePropagation(); }, true);
+  addEventListener('load', () => {
+    const el = sorot && document.querySelector(sorot);
+    if (!el) return;
+    document.documentElement.style.scrollBehavior = 'auto';
+    if (el.matches('details[data-pilih]')) el.querySelector('summary').click();
+    else el.scrollIntoView({ block: el.offsetHeight > innerHeight ? 'start' : 'center' });
+    el.setAttribute('data-disorot', '');
+  });
+</script>
+<style is:global>
+  [data-disorot] {
+    outline: 3px dashed #1f6feb !important;
+    outline-offset: -6px;
+  }
+</style>
